@@ -154,6 +154,24 @@ public class BookingDatabaseHelper extends SQLiteOpenHelper {
         );
     }
 
+
+
+    public int deleteCancelledBooking(int bookingId, String username) {
+
+        SQLiteDatabase db = getWritableDatabase();
+
+        return db.delete(
+                "bookings",
+                "booking_id = ? AND booked_for = ? " +
+                        "AND status IN ('Cancelled', 'Rejected')",
+                new String[]{
+                        String.valueOf(bookingId),
+                        username
+                }
+        );
+    }
+
+
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         if (oldVersion < 2) {
