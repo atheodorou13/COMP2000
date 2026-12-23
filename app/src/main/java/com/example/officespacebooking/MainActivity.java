@@ -30,7 +30,6 @@ public class MainActivity extends AppCompatActivity {
 
             dbHelper.getWritableDatabase();
 
-
         }).start();
 
         // Login button navigation
