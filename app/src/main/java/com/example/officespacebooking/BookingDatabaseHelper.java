@@ -8,12 +8,11 @@ import android.database.sqlite.SQLiteOpenHelper;
 public class BookingDatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "office_bookings.db";
-    private static final int DATABASE_VERSION = 1;
+    private static final int DATABASE_VERSION = 2;
 
     public BookingDatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
     }
-
 
     @Override
     public void onCreate(SQLiteDatabase db) {
@@ -34,11 +33,29 @@ public class BookingDatabaseHelper extends SQLiteOpenHelper {
                         "(6, 'Seminar Room 1', 'Seminar'), " +
                         "(7, 'Seminar Room 2', 'Seminar')"
         );
+
+        createBookingsTable(db);
     }
 
+    private void createBookingsTable(SQLiteDatabase db) {
+        db.execSQL(
+                "CREATE TABLE IF NOT EXISTS bookings (" +
+                        "booking_id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                        "room_id INTEGER NOT NULL, " +
+                        "created_by TEXT NOT NULL, " +
+                        "booked_for TEXT NOT NULL, " +
+                        "start_time INTEGER NOT NULL, " +
+                        "end_time INTEGER NOT NULL, " +
+                        "status TEXT NOT NULL DEFAULT 'Pending', " +
+                        "FOREIGN KEY(room_id) REFERENCES rooms(room_id), " +
+                        "CHECK(end_time > start_time))"
+        );
+    }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // We will handle database upgrades later.
+        if (oldVersion < 2) {
+            createBookingsTable(db);
+        }
     }
 }
