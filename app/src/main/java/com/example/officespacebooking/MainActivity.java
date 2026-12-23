@@ -15,6 +15,15 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_main);
+
+        new Thread(() -> {
+            BookingDatabaseHelper dbHelper =
+                    new BookingDatabaseHelper(getApplicationContext());
+
+            dbHelper.getWritableDatabase();
+
+        }).start();
+
         findViewById(R.id.btnLogin).setOnClickListener(v -> {
             startActivity(new Intent(MainActivity.this, EmployeeHomeActivity.class));
         });
