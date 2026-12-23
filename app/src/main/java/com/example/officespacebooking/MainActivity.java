@@ -22,7 +22,6 @@ public class MainActivity extends AppCompatActivity {
 
             dbHelper.getWritableDatabase();
 
-
         }).start();
 
         findViewById(R.id.btnLogin).setOnClickListener(v -> {

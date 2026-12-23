@@ -5,6 +5,8 @@ import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 import android.content.ContentValues;
+import android.database.Cursor;
+
 
 public class BookingDatabaseHelper extends SQLiteOpenHelper {
 
@@ -114,6 +116,42 @@ public class BookingDatabaseHelper extends SQLiteOpenHelper {
         } finally {
             db.endTransaction();
         }
+    }
+
+
+    public Cursor getBookingsForUser(String username) {
+        SQLiteDatabase db = getReadableDatabase();
+
+        return db.query(
+                "bookings",
+                null,
+                "booked_for = ?",
+                new String[]{username},
+                null,
+                null,
+                "start_time ASC"
+        );
+    }
+
+
+
+    public int cancelBooking(int bookingId, String username) {
+
+        SQLiteDatabase db = getWritableDatabase();
+
+        ContentValues values = new ContentValues();
+        values.put("status", "Cancelled");
+
+        return db.update(
+                "bookings",
+                values,
+                "booking_id = ? AND booked_for = ? " +
+                        "AND status IN ('Pending', 'Approved')",
+                new String[]{
+                        String.valueOf(bookingId),
+                        username
+                }
+        );
     }
 
     @Override
