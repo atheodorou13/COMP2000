@@ -1,5 +1,6 @@
-<?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
@@ -65,64 +66,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <LinearLayout
-        android:id="@+id/layoutBooking1"
-        android:layout_width="300dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:background="#FBE1E5"
-        android:orientation="vertical"
-        android:padding="16dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.594"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/btnPast">
-
-        <ImageView
-            android:id="@+id/imageView38"
-            android:layout_width="28dp"
-            android:layout_height="31dp"
-            app:srcCompat="@drawable/room" />
-
-        <TextView
-            android:id="@+id/txtBookingRoom2"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Meeting Room 1"
-            android:textSize="20sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/txtBookingDate2"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="26 Oct 2026"
-            android:textSize="16sp" />
-
-        <TextView
-            android:id="@+id/txtBookingTime2"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="10:00 - 11:00"
-            android:textSize="16sp" />
-
-        <TextView
-            android:id="@+id/txtBookingStatus2"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Status: Pending"
-            android:textColor="#C58B00"
-            android:textSize="16sp" />
-
-        <Button
-            android:id="@+id/btnCancelBooking1"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:backgroundTint="#00B8C4"
-            android:text="View Details" />
-
-    </LinearLayout>
-
     <Button
         android:id="@+id/btnUpcoming"
         android:layout_width="wrap_content"
@@ -146,65 +89,6 @@
         app:layout_constraintStart_toEndOf="@+id/btnUpcoming"
         app:layout_constraintTop_toBottomOf="@+id/txtMyBookingsTitle" />
 
-    <LinearLayout
-        android:id="@+id/layoutBooking1"
-        android:layout_width="300dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="232dp"
-        android:background="#FBE1E5"
-        android:orientation="vertical"
-        android:padding="16dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.594"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/btnPast">
-
-        <ImageView
-            android:id="@+id/imageView39"
-            android:layout_width="53dp"
-            android:layout_height="25dp"
-            android:tint="#070000"
-            app:srcCompat="@drawable/jamboard_kiosk_24dp_ffffff_fill0_wght400_grad0_opsz24" />
-
-        <TextView
-            android:id="@+id/txtBookingRoom2"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Seminar Room 1"
-            android:textSize="20sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/txtBookingDate2"
-            android:layout_width="match_parent"
-            android:layout_height="27dp"
-            android:text="28 Oct 2026"
-            android:textSize="16sp" />
-
-        <TextView
-            android:id="@+id/txtBookingTime2"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="15:00 - 16:00"
-            android:textSize="16sp" />
-
-        <TextView
-            android:id="@+id/txtBookingStatus2"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Status: Approved"
-            android:textColor="#228B22"
-            android:textSize="16sp" />
-
-        <Button
-            android:id="@+id/btnCancelBooking1"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:backgroundTint="#00B8C4"
-            android:text="View Details" />
-
-    </LinearLayout>
-
     <ImageView
         android:id="@+id/imageView14"
         android:layout_width="wrap_content"
@@ -216,5 +100,25 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/outline_home_24" />
+
+    <ScrollView
+        android:id="@+id/scrollBookings"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="12dp"
+        android:fillViewport="true"
+        app:layout_constraintTop_toBottomOf="@id/btnPast"
+        app:layout_constraintBottom_toTopOf="@id/btnBack4"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <LinearLayout
+            android:id="@+id/bookingsContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+    </ScrollView>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -15,9 +15,7 @@ public class MyBookingsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_my_bookings);
-        findViewById(R.id.btnCancelBooking1).setOnClickListener(v -> {
-            startActivity(new Intent(this, BookingDetailsActivity.class));
-        });
+
         findViewById(R.id.btnBack4).setOnClickListener(v -> {
             finish();
         });
