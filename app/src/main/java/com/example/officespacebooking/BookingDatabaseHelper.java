@@ -4,6 +4,7 @@ package com.example.officespacebooking;
 import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+import android.content.ContentValues;
 
 public class BookingDatabaseHelper extends SQLiteOpenHelper {
 
@@ -50,6 +51,69 @@ public class BookingDatabaseHelper extends SQLiteOpenHelper {
                         "FOREIGN KEY(room_id) REFERENCES rooms(room_id), " +
                         "CHECK(end_time > start_time))"
         );
+    }
+
+
+    public boolean hasOverlappingBooking(int roomId,
+                                         long startTime,
+                                         long endTime) {
+
+        SQLiteDatabase db = getReadableDatabase();
+
+        String query =
+                "SELECT COUNT(*) FROM bookings " +
+                        "WHERE room_id = ? " +
+                        "AND status IN ('Pending', 'Approved') " +
+                        "AND start_time < ? " +
+                        "AND end_time > ?";
+
+        try (android.database.Cursor cursor = db.rawQuery(
+                query,
+                new String[]{
+                        String.valueOf(roomId),
+                        String.valueOf(endTime),
+                        String.valueOf(startTime)
+                })) {
+
+            return cursor.moveToFirst() && cursor.getInt(0) > 0;
+        }
+    }
+
+
+    public long addBooking(int roomId, String createdBy,
+                           String bookedFor, long startTime, long endTime) {
+
+        if (endTime <= startTime) {
+            return -1;
+        }
+
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+
+        try {
+            if (hasOverlappingBooking(roomId, startTime, endTime)) {
+                return -1;
+            }
+
+            ContentValues values = new ContentValues();
+            values.put("room_id", roomId);
+            values.put("created_by", createdBy);
+            values.put("booked_for", bookedFor);
+            values.put("start_time", startTime);
+            values.put("end_time", endTime);
+            values.put("status", "Pending");
+
+            long bookingId = db.insert("bookings", null, values);
+
+            if (bookingId != -1) {
+                db.setTransactionSuccessful();
+            }
+
+            return bookingId;
+
+        } finally {
+            db.endTransaction();
+        }
     }
 
     @Override
