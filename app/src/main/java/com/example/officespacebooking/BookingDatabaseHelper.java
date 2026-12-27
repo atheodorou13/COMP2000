@@ -178,6 +178,29 @@ public class BookingDatabaseHelper extends SQLiteOpenHelper {
     }
 
 
+
+    public android.database.Cursor getBookingForUser(
+            int bookingId, String username) {
+
+        SQLiteDatabase db = getReadableDatabase();
+
+        return db.rawQuery(
+                "SELECT bookings.booking_id, " +
+                        "rooms.room_name, " +
+                        "bookings.start_time, " +
+                        "bookings.end_time, " +
+                        "bookings.status " +
+                        "FROM bookings " +
+                        "INNER JOIN rooms " +
+                        "ON bookings.room_id = rooms.room_id " +
+                        "WHERE bookings.booking_id = ? " +
+                        "AND bookings.booked_for = ?",
+                new String[]{
+                        String.valueOf(bookingId),
+                        username
+                }
+        );
+    }
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         if (oldVersion < 2) {

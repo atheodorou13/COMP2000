@@ -50,6 +50,12 @@ public class MyBookingsActivity extends AppCompatActivity {
 
                     ContentValues booking = new ContentValues();
 
+                    booking.put("booking_id",
+                            cursor.getInt(
+                                    cursor.getColumnIndexOrThrow("booking_id")
+                            ));
+
+
                     booking.put("room_name",
                             cursor.getString(cursor.getColumnIndexOrThrow("room_name")));
 
@@ -75,8 +81,9 @@ public class MyBookingsActivity extends AppCompatActivity {
                     } else {
                         for (ContentValues booking : bookings) {
 
-                            addBookingCard(
+                                addBookingCard(
                                     bookingsContainer,
+                                    booking.getAsInteger("booking_id"),
                                     booking.getAsString("room_name"),
                                     booking.getAsLong("start_time"),
                                     booking.getAsLong("end_time"),
@@ -120,6 +127,7 @@ public class MyBookingsActivity extends AppCompatActivity {
 
     private void addBookingCard(
             LinearLayout container,
+            int bookingId,
             String roomName,
             long startTime,
             long endTime,
@@ -150,10 +158,19 @@ public class MyBookingsActivity extends AppCompatActivity {
 
         bookingStatus.setText("Status: " + status);
 
-        // Hide this button until the details screen is connected.
-        card.findViewById(R.id.btnItemViewDetails)
-                .setVisibility(View.GONE);
+        View viewDetails = card.findViewById(R.id.btnItemViewDetails);
 
+        viewDetails.setVisibility(View.VISIBLE);
+
+        viewDetails.setOnClickListener(v -> {
+            Intent intent = new Intent(
+                    MyBookingsActivity.this,
+                    BookingDetailsActivity.class
+            );
+
+            intent.putExtra("booking_id", bookingId);
+            startActivity(intent);
+        });
         container.addView(card);
     }
 
