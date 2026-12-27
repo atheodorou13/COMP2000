@@ -119,19 +119,25 @@ public class BookingDatabaseHelper extends SQLiteOpenHelper {
     }
 
 
+
     public Cursor getBookingsForUser(String username) {
+
         SQLiteDatabase db = getReadableDatabase();
 
-        return db.query(
-                "bookings",
-                null,
-                "booked_for = ?",
-                new String[]{username},
-                null,
-                null,
-                "start_time ASC"
+        return db.rawQuery(
+                "SELECT bookings.booking_id, " +
+                        "rooms.room_name, " +
+                        "bookings.start_time, " +
+                        "bookings.end_time, " +
+                        "bookings.status " +
+                        "FROM bookings " +
+                        "INNER JOIN rooms ON bookings.room_id = rooms.room_id " +
+                        "WHERE bookings.booked_for = ? " +
+                        "ORDER BY bookings.start_time ASC",
+                new String[]{username}
         );
     }
+
 
 
 
