@@ -1,23 +1,42 @@
 package com.example.officespacebooking;
 
-import android.os.Bundle;
 import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.database.Cursor;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
-import android.widget.LinearLayout;
-import android.widget.TextView;
-import android.view.View;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
-import android.content.ContentValues;
-import java.util.ArrayList;
 
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
 
 public class MyBookingsActivity extends AppCompatActivity {
+
+    // Use the same temporary account as the details and cancellation screens.
+    private static final String TEST_USERNAME = "test_employee";
+    private static final String SHOW_PAST = "show_past";
+
+    private LinearLayout container;
+    private TextView upcomingButton;
+    private TextView pastButton;
+    private boolean showPast;
+    private List<Booking> bookings;
+    private int loadNumber;
+    private final Runnable refreshAtEnd = this::displayBookings;
+
+    private final SimpleDateFormat dateFormat = new SimpleDateFormat("dd MMM yyyy", Locale.UK);
+    private final SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm", Locale.UK);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -25,153 +44,182 @@ public class MyBookingsActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_my_bookings);
 
-        LinearLayout bookingsContainer =
-                findViewById(R.id.bookingsContainer);
+        container = findViewById(R.id.bookingsContainer);
+        upcomingButton = findViewById(R.id.btnUpcoming);
+        pastButton = findViewById(R.id.btnPast);
 
-        TextView emptyMessage = new TextView(this);
-        emptyMessage.setText("No bookings to display");
-        emptyMessage.setTextSize(16);
-        emptyMessage.setPadding(16, 24, 16, 24);
+        showPast = savedInstanceState != null && savedInstanceState.getBoolean(SHOW_PAST);
+        upcomingButton.setOnClickListener(v -> selectFilter(false));
+        pastButton.setOnClickListener(v -> selectFilter(true));
+        selectFilter(showPast);
 
-        bookingsContainer.addView(emptyMessage);
+        findViewById(R.id.btnBack4).setOnClickListener(v -> finish());
+        findViewById(R.id.btnReturntoHome3).setOnClickListener(v ->
+                startActivity(new Intent(this, EmployeeHomeActivity.class)));
 
-
-        new Thread(() -> {
-
-            BookingDatabaseHelper dbHelper =
-                    new BookingDatabaseHelper(getApplicationContext());
-
-            ArrayList<ContentValues> bookings = new ArrayList<>();
-
-            try (android.database.Cursor cursor =
-                         dbHelper.getBookingsForUser("test_employee")) {
-
-                while (cursor.moveToNext()) {
-
-                    ContentValues booking = new ContentValues();
-
-                    booking.put("booking_id",
-                            cursor.getInt(
-                                    cursor.getColumnIndexOrThrow("booking_id")
-                            ));
-
-
-                    booking.put("room_name",
-                            cursor.getString(cursor.getColumnIndexOrThrow("room_name")));
-
-                    booking.put("start_time",
-                            cursor.getLong(cursor.getColumnIndexOrThrow("start_time")));
-
-                    booking.put("end_time",
-                            cursor.getLong(cursor.getColumnIndexOrThrow("end_time")));
-
-                    booking.put("status",
-                            cursor.getString(cursor.getColumnIndexOrThrow("status")));
-
-                    bookings.add(booking);
-                }
-
-                runOnUiThread(() -> {
-
-                    bookingsContainer.removeAllViews();
-
-                    if (bookings.isEmpty()) {
-                        emptyMessage.setText("No bookings to display");
-                        bookingsContainer.addView(emptyMessage);
-                    } else {
-                        for (ContentValues booking : bookings) {
-
-                                addBookingCard(
-                                    bookingsContainer,
-                                    booking.getAsInteger("booking_id"),
-                                    booking.getAsString("room_name"),
-                                    booking.getAsLong("start_time"),
-                                    booking.getAsLong("end_time"),
-                                    booking.getAsString("status")
-                            );
-                        }
-                    }
-                });
-
-            } catch (Exception e) {
-                android.util.Log.e("BookingDB", "Read failed", e);
-
-                runOnUiThread(() -> {
-                    bookingsContainer.removeAllViews();
-                    emptyMessage.setText("Unable to load bookings");
-                    bookingsContainer.addView(emptyMessage);
-                });
-
-            } finally {
-                dbHelper.close();
-            }
-
-        }).start();
-
-
-
-
-        findViewById(R.id.btnBack4).setOnClickListener(v -> {
-            finish();
-        });
-
-        findViewById(R.id.btnReturntoHome3).setOnClickListener(v -> {
-            startActivity(new Intent(this, EmployeeHomeActivity.class));
-        });
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
             return insets;
         });
     }
 
-    private void addBookingCard(
-            LinearLayout container,
-            int bookingId,
-            String roomName,
-            long startTime,
-            long endTime,
-            String status) {
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        outState.putBoolean(SHOW_PAST, showPast);
+        super.onSaveInstanceState(outState);
+    }
 
-        View card = getLayoutInflater().inflate(
-                R.layout.item_booking, container, false
-        );
+    @Override
+    protected void onStart() {
+        super.onStart();
+        // Read again after leaving the screen so changes to a booking are reflected.
+        bookings = null;
+        container.removeAllViews();
+        addMessage("Loading bookings...");
+        int currentLoad = ++loadNumber;
+        new Thread(() -> loadBookings(currentLoad)).start();
+    }
 
+    @Override
+    protected void onStop() {
+        loadNumber++;
+        container.removeCallbacks(refreshAtEnd);
+        super.onStop();
+    }
+
+    private void loadBookings(int currentLoad) {
+        List<Booking> rows = new ArrayList<>();
+        try (BookingDatabaseHelper db = new BookingDatabaseHelper(getApplicationContext());
+             Cursor cursor = db.getBookingsForUser(TEST_USERNAME)) {
+            while (cursor.moveToNext()) {
+                rows.add(new Booking(cursor));
+            }
+        } catch (RuntimeException error) {
+            Log.e("BookingDB", "Unable to read bookings", error);
+            runOnUiThread(() -> {
+                if (currentLoad != loadNumber) return;
+                container.removeAllViews();
+                addMessage("Unable to load bookings. Please reopen My Bookings.");
+            });
+            return;
+        }
+
+        rows.sort((a, b) -> Long.compare(a.start, b.start));
+        runOnUiThread(() -> {
+            if (currentLoad != loadNumber) return;
+            bookings = rows;
+            displayBookings();
+        });
+    }
+
+    private void selectFilter(boolean past) {
+        showPast = past;
+        styleFilter(upcomingButton, !past);
+        styleFilter(pastButton, past);
+        displayBookings();
+    }
+
+    private void styleFilter(TextView button, boolean selected) {
+        button.setSelected(selected);
+        button.setBackgroundTintList(ColorStateList.valueOf(selected ? 0xFF00B8C4 : 0xFF757575));
+        button.setTextColor(selected ? 0xFF002F33 : 0xFFFFFFFF);
+    }
+
+    private void displayBookings() {
+        if (bookings == null) return;
+        container.removeCallbacks(refreshAtEnd);
+        container.removeAllViews();
+
+        long now = System.currentTimeMillis();
+        long nextEnd = Long.MAX_VALUE;
+        int visibleCount = 0;
+        boolean hasClosedBookings = false;
+
+        // Upcoming starts with the earliest booking. Past starts with the latest.
+        for (int i = 0; i < bookings.size(); i++) {
+            int index = showPast ? bookings.size() - 1 - i : i;
+            Booking booking = bookings.get(index);
+            boolean closed = booking.isClosed();
+            boolean inHistory = closed || booking.end <= now;
+            if (closed) hasClosedBookings = true;
+            if (!inHistory) nextEnd = Math.min(nextEnd, booking.end);
+
+            if (inHistory == showPast) {
+                addBookingCard(booking);
+                visibleCount++;
+            }
+        }
+
+        if (visibleCount == 0) {
+            addMessage(showPast ? "No past bookings" : "No upcoming bookings");
+        }
+        if (hasClosedBookings && (showPast || visibleCount == 0)) {
+            addMessage("Cancelled and rejected bookings are listed under Past.");
+        }
+
+        // Move a booking to Past when it ends, even if the screen stays open.
+        if (nextEnd != Long.MAX_VALUE) {
+            container.postDelayed(refreshAtEnd, Math.max(1L, nextEnd - System.currentTimeMillis()));
+        }
+    }
+
+    private void addMessage(String message) {
+        TextView label = new TextView(this);
+        label.setText(message);
+        label.setTextSize(16);
+        label.setPadding(16, 24, 16, 24);
+        container.addView(label);
+    }
+
+    private void addBookingCard(Booking booking) {
+        View card = getLayoutInflater().inflate(R.layout.item_booking, container, false);
         TextView room = card.findViewById(R.id.txtItemRoom);
         TextView date = card.findViewById(R.id.txtItemDate);
         TextView time = card.findViewById(R.id.txtItemTime);
-        TextView bookingStatus = card.findViewById(R.id.txtItemStatus);
+        TextView status = card.findViewById(R.id.txtItemStatus);
 
-        SimpleDateFormat dateFormat =
-                new SimpleDateFormat("dd MMM yyyy", Locale.UK);
+        room.setText(booking.room);
+        date.setText(dateFormat.format(new Date(booking.start)));
+        time.setText(timeFormat.format(new Date(booking.start)) + " - "
+                + timeFormat.format(new Date(booking.end)));
+        status.setText("Status: " + booking.status);
+        status.setTextColor(booking.statusColour());
 
-        SimpleDateFormat timeFormat =
-                new SimpleDateFormat("HH:mm", Locale.UK);
-
-        room.setText(roomName);
-        date.setText(dateFormat.format(new Date(startTime)));
-
-        time.setText(
-                timeFormat.format(new Date(startTime)) + " - " +
-                        timeFormat.format(new Date(endTime))
-        );
-
-        bookingStatus.setText("Status: " + status);
-
-        View viewDetails = card.findViewById(R.id.btnItemViewDetails);
-
-        viewDetails.setVisibility(View.VISIBLE);
-
-        viewDetails.setOnClickListener(v -> {
-            Intent intent = new Intent(
-                    MyBookingsActivity.this,
-                    BookingDetailsActivity.class
-            );
-
-            intent.putExtra("booking_id", bookingId);
+        View details = card.findViewById(R.id.btnItemViewDetails);
+        details.setVisibility(View.VISIBLE);
+        details.setOnClickListener(v -> {
+            Intent intent = new Intent(this, BookingDetailsActivity.class);
+            intent.putExtra("booking_id", booking.id);
             startActivity(intent);
         });
         container.addView(card);
     }
 
+    private static class Booking {
+        final int id;
+        final String room;
+        final long start;
+        final long end;
+        final String status;
+
+        Booking(Cursor cursor) {
+            id = cursor.getInt(cursor.getColumnIndexOrThrow("booking_id"));
+            room = cursor.getString(cursor.getColumnIndexOrThrow("room_name"));
+            start = cursor.getLong(cursor.getColumnIndexOrThrow("start_time"));
+            end = cursor.getLong(cursor.getColumnIndexOrThrow("end_time"));
+            status = cursor.getString(cursor.getColumnIndexOrThrow("status"));
+        }
+
+        boolean isClosed() {
+            return "Cancelled".equals(status) || "Rejected".equals(status);
+        }
+
+        int statusColour() {
+            if ("Approved".equals(status)) return 0xFF166334;
+            if ("Pending".equals(status)) return 0xFF805500;
+            if ("Rejected".equals(status)) return 0xFF9B1930;
+            return 0xFF555555;
+        }
+    }
 }
