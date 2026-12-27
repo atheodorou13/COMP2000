@@ -1,186 +1,176 @@
-<?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#FFFBFE"
+    android:fillViewport="true"
     tools:context=".RequestConfirmationActivity">
 
-    <Button
-        android:id="@+id/btnMyBookings2"
-        android:layout_width="200dp"
-        android:layout_height="48dp"
-        android:layout_marginStart="94dp"
-        android:layout_marginTop="496dp"
-        android:layout_marginEnd="117dp"
-        android:backgroundTint="#757575"
-        android:text="My bookings"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <Button
-        android:id="@+id/btnReturntoHome"
-        android:layout_width="176dp"
-        android:layout_height="48dp"
-        android:layout_marginStart="108dp"
-        android:layout_marginTop="600dp"
-        android:layout_marginEnd="127dp"
-        android:backgroundTint="#757575"
-        android:text="Return to Home"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <Button
-        android:id="@+id/btnBack3"
-        android:layout_width="123dp"
-        android:layout_height="44dp"
-        android:layout_marginStart="131dp"
-        android:layout_marginTop="548dp"
-        android:layout_marginEnd="157dp"
-        android:backgroundTint="#757575"
-        android:text="Back"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <TextView
-        android:id="@+id/txtRoomDate2"
-        android:layout_width="wrap_content"
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="276dp"
-        android:text="Date: 26 October 2026"
-        android:textSize="16sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.374"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        android:paddingStart="24dp"
+        android:paddingTop="28dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="24dp">
 
-    <TextView
-        android:id="@+id/txtRoomTime2"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="296dp"
-        android:text="Time: 10:00 - 11:00"
-        android:textAlignment="viewStart"
-        android:textSize="16sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.341"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            app:layout_constraintWidth_max="420dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
 
-    <TextView
-        android:id="@+id/btnPendingApproval"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:backgroundTint="#E7C2C2"
-        android:text="Pending Approval"
-        android:textColor="#9C27B0"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.312"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/txtRoomCapacity2" />
+            <ImageView
+                android:id="@+id/imageView13"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_gravity="center_horizontal"
+                android:importantForAccessibility="no"
+                app:srcCompat="@drawable/baseline_check_24"
+                app:tint="#15643A" />
 
-    <TextView
-        android:id="@+id/txtRoomName2"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="94dp"
-        android:layout_marginTop="252dp"
-        android:layout_marginEnd="168dp"
-        android:text="Meeting Room 1"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+            <TextView
+                android:id="@+id/txtRequestSubmitted"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="Booking Request Submitted"
+                android:textColor="#031DB4"
+                android:textSize="24sp"
+                android:textStyle="bold" />
 
-    <TextView
-        android:id="@+id/txtRoomCapacity2"
-        android:layout_width="190dp"
-        android:layout_height="24dp"
-        android:layout_marginTop="316dp"
-        android:text="Capacity: 8 people"
-        android:textSize="16sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.425"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+            <TextView
+                android:id="@+id/txtRequestReference"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:textColor="#525360"
+                android:textSize="16sp"
+                tools:text="Request #7" />
 
-    <ImageView
-        android:id="@+id/imageView13"
-        android:layout_width="113dp"
-        android:layout_height="89dp"
-        android:layout_marginStart="149dp"
-        android:layout_marginTop="36dp"
-        android:layout_marginEnd="149dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/baseline_check_24" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:background="#FBE1E5"
+                android:orientation="vertical"
+                android:padding="18dp">
 
-    <TextView
-        android:id="@+id/txtRequestSubmitted"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="137dp"
-        android:text="Booking Request Submitted"
-        android:textSize="24sp"
-        android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+                <TextView
+                    android:id="@+id/txtRoomName2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="#242631"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    tools:text="Meeting Room 3" />
 
-    <TextView
-        android:id="@+id/txtRequestMessage"
-        android:layout_width="306dp"
-        android:layout_height="43dp"
-        android:layout_marginStart="65dp"
-        android:layout_marginTop="184dp"
-        android:layout_marginEnd="40dp"
-        android:text="Your request has been submitted and is awaiting manager approval"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+                <TextView
+                    android:id="@+id/txtRoomDate2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:drawableStart="@drawable/date"
+                    android:drawablePadding="12dp"
+                    android:gravity="center_vertical"
+                    android:textColor="#242631"
+                    android:textSize="16sp"
+                    tools:text="28 Dec 2026" />
 
-    <ImageView
-        android:id="@+id/imageView27"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="114dp"
-        android:layout_marginTop="506dp"
-        android:layout_marginEnd="273dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/mybookings" />
+                <TextView
+                    android:id="@+id/txtRoomTime2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:drawableStart="@drawable/time"
+                    android:drawablePadding="12dp"
+                    android:gravity="center_vertical"
+                    android:textColor="#242631"
+                    android:textSize="16sp"
+                    tools:text="11:00 – 12:00" />
 
-    <ImageView
-        android:id="@+id/imageView28"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="149dp"
-        android:layout_marginTop="560dp"
-        android:layout_marginEnd="238dp"
-        android:tint="#040303"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/outline_arrow_back_ios_24" />
+                <TextView
+                    android:id="@+id/txtRequestNotes"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:textColor="#525360"
+                    android:textSize="16sp"
+                    tools:text="Projector needed" />
 
-    <ImageView
-        android:id="@+id/imageView29"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="114dp"
-        android:layout_marginTop="612dp"
-        android:layout_marginEnd="273dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/outline_home_24" />
+            </LinearLayout>
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+            <TextView
+                android:id="@+id/btnPendingApproval"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:gravity="center"
+                android:text="Pending approval"
+                android:textColor="#805500"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/txtRequestMessage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:text="A manager needs to approve your request. Check its status in My Bookings."
+                android:textColor="#242631"
+                android:textSize="16sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnMyBookings2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                app:icon="@drawable/mybookings"
+                app:iconGravity="textStart"
+                app:iconTint="#002F33"
+                android:minHeight="60dp"
+                android:text="My Bookings"
+                android:textAllCaps="false"
+                android:textColor="#002F33"
+                android:textSize="16sp"
+                app:backgroundTint="#00B8C4" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnBack3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:minHeight="56dp"
+                android:text="Back to Rooms"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                app:backgroundTint="#676971"
+                app:icon="@drawable/outline_arrow_back_ios_24"
+                app:iconGravity="textStart"
+                app:iconTint="#FFFFFF" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnReturntoHome"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="56dp"
+                android:text="Return to Home"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                app:backgroundTint="#676971"
+                app:icon="@drawable/outline_home_24"
+                app:iconGravity="textStart"
+                app:iconTint="#FFFFFF" />
+
+        </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</ScrollView>
