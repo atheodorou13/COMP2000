@@ -42,29 +42,18 @@ public class MainActivity extends AppCompatActivity {
         login = findViewById(R.id.btnLogin);
         message = findViewById(R.id.loginMessage);
         login.setOnClickListener(v -> signIn());
-        findViewById(R.id.btnSignOut).setOnClickListener(v -> showLogin());
-        UserSession account = UserSession.current();
-        if (account != null && account.role == UserApiClient.Role.MANAGER) {
-            showManager(account.username);
-        } else {
-            showLogin();
-        }
+        showLogin();
     }
 
     @Override
     protected void onStart() {
         super.onStart();
-        // Back from the employee home screen ends the employee session.
-        UserSession account = UserSession.current();
-        if (account != null && account.role == UserApiClient.Role.EMPLOYEE) showLogin();
+        // Returning to login with Back ends either role's session.
+        if (UserSession.current() != null) showLogin();
     }
 
     private void showLogin() {
         UserSession.clear();
-        TextView accountName = findViewById(R.id.accountName);
-        accountName.setText("");
-        findViewById(R.id.accountPanel).setVisibility(View.GONE);
-        findViewById(R.id.loginForm).setVisibility(View.VISIBLE);
         findViewById(R.id.setupPanel).setVisibility(
                 settings.contains(DATABASE_KEY) ? View.GONE : View.VISIBLE);
         usernameField.setText("");
@@ -110,7 +99,7 @@ public class MainActivity extends AppCompatActivity {
                 if (role == UserApiClient.Role.EMPLOYEE) {
                     startActivity(new Intent(MainActivity.this, EmployeeHomeActivity.class));
                 } else {
-                    showManager(name);
+                    startActivity(new Intent(MainActivity.this, ManagerHomeActivity.class));
                 }
             }
 
@@ -134,16 +123,6 @@ public class MainActivity extends AppCompatActivity {
         passwordField.setEnabled(!value);
         login.setEnabled(!value);
         login.setText(value ? "Signing in…" : "Log in");
-    }
-
-    // Temporary destination until the manager dashboard is ready.
-    private void showManager(String name) {
-        findViewById(R.id.loginForm).setVisibility(View.GONE);
-        TextView title = findViewById(R.id.accountTitle);
-        TextView account = findViewById(R.id.accountName);
-        title.setText("Manager");
-        account.setText("Signed in as " + name);
-        findViewById(R.id.accountPanel).setVisibility(View.VISIBLE);
     }
 
     private String explain(UserApiClient.Error error) {

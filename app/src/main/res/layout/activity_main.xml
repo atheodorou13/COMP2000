@@ -155,44 +155,6 @@
                     android:textSize="15sp" />
             </LinearLayout>
 
-            <LinearLayout
-                android:id="@+id/accountPanel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_horizontal"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <TextView
-                    android:id="@+id/accountTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="#01188E"
-                    android:textSize="22sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/accountName"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:accessibilityLiveRegion="polite"
-                    android:textColor="#282537"
-                    android:textSize="17sp" />
-
-                <Button
-                    android:id="@+id/btnSignOut"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:minHeight="56dp"
-                    android:layout_marginTop="24dp"
-                    android:backgroundTint="#00B8C4"
-                    android:text="Sign out"
-                    android:textAllCaps="false"
-                    android:textColor="#002F33"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
         </LinearLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>
 </ScrollView>

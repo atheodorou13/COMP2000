@@ -52,6 +52,9 @@
             android:name=".CancellationConfirmationActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ManagerHomeActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
