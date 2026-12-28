@@ -210,7 +210,6 @@ public class MyBookingsActivity extends EmployeeActivity {
         boolean isClosed() {
             return "Cancelled".equals(status) || "Rejected".equals(status);
         }
-
         int statusColour() {
             if ("Approved".equals(status)) return 0xFF166334;
             if ("Pending".equals(status)) return 0xFF805500;

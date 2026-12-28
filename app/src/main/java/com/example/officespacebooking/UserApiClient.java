@@ -37,15 +37,12 @@ public final class UserApiClient {
         void onError(Error error);
     }
 
-    /** Network and JSON work run in the background. Callbacks run on the UI thread. */
+
     public void readUser(String studentId, String username, Callback callback) {
         request(studentId, username, null, callback);
     }
 
-    /**
-     * The teaching API returns a password in the profile and has no login endpoint.
-     * Compare it locally for disposable test accounts only. Never log the response.
-     */
+
     public void authenticate(String studentId, String username, String password, Callback callback) {
         if (password == null || password.trim().isEmpty()) {
             mainThread.post(() -> callback.onError(Error.INVALID_INPUT));
@@ -113,7 +110,7 @@ public final class UserApiClient {
         }
     }
 
-    // The API wraps the account in "user". Skip unrelated personal fields.
+
     private static Role readProfile(JsonReader json, String expectedName, String password)
             throws IOException, LookupException {
         Role role = null;
