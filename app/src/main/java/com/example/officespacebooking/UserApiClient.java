@@ -17,7 +17,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
-/** Reads a coursework test profile. Looking up a profile does not sign anyone in. */
+/** Coursework API client. Only authenticate checks the supplied password. */
 public final class UserApiClient {
 
     private static final String BASE_URL = "http://10.240.72.28/comp2000/coursework/";
@@ -28,7 +28,7 @@ public final class UserApiClient {
     public enum Role { EMPLOYEE, MANAGER }
 
     public enum Error {
-        INVALID_INPUT, NOT_FOUND, ACCESS_DENIED, UNSUPPORTED_ROLE,
+        INVALID_INPUT, INVALID_CREDENTIALS, NOT_FOUND, ACCESS_DENIED, UNSUPPORTED_ROLE,
         INVALID_RESPONSE, TIMEOUT, NETWORK, SERVER
     }
 
@@ -39,6 +39,23 @@ public final class UserApiClient {
 
     /** Network and JSON work run in the background. Callbacks run on the UI thread. */
     public void readUser(String studentId, String username, Callback callback) {
+        request(studentId, username, null, callback);
+    }
+
+    /**
+     * The teaching API returns a password in the profile and has no login endpoint.
+     * Compare it locally for disposable test accounts only. Never log the response.
+     */
+    public void authenticate(String studentId, String username, String password, Callback callback) {
+        if (password == null || password.trim().isEmpty()) {
+            mainThread.post(() -> callback.onError(Error.INVALID_INPUT));
+            return;
+        }
+        request(studentId, username, password, callback);
+    }
+
+    // A null password is reserved for readUser, which cannot start a login.
+    private void request(String studentId, String username, String password, Callback callback) {
         String id = studentId == null ? "" : studentId.trim();
         String name = username == null ? "" : username.trim();
 
@@ -49,7 +66,7 @@ public final class UserApiClient {
 
         WORKER.execute(() -> {
             try {
-                Role role = fetchRole(id, name);
+                Role role = fetchRole(id, name, password);
                 mainThread.post(() -> callback.onSuccess(name, role));
             } catch (LookupException error) {
                 Error reason = error.reason;
@@ -69,7 +86,7 @@ public final class UserApiClient {
                 && !value.contains("/") && !value.contains("\\");
     }
 
-    private static Role fetchRole(String studentId, String name)
+    private static Role fetchRole(String studentId, String name, String password)
             throws IOException, LookupException {
         URL url = new URL(BASE_URL + "read_user/" + Uri.encode(studentId) + "/" + Uri.encode(name));
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
@@ -89,22 +106,22 @@ public final class UserApiClient {
 
             try (JsonReader json = new JsonReader(new InputStreamReader(
                     connection.getInputStream(), StandardCharsets.UTF_8))) {
-                return readProfile(json, name);
+                return readProfile(json, name, password);
             }
         } finally {
             connection.disconnect();
         }
     }
 
-    // The API wraps the account in "user". Ignore passwords and personal information.
-    private static Role readProfile(JsonReader json, String expectedName)
+    // The API wraps the account in "user". Skip unrelated personal fields.
+    private static Role readProfile(JsonReader json, String expectedName, String password)
             throws IOException, LookupException {
         Role role = null;
         json.beginObject();
         while (json.hasNext()) {
             if ("user".equals(json.nextName())) {
                 if (role != null) throw new LookupException(Error.INVALID_RESPONSE);
-                role = readAccount(json, expectedName);
+                role = readAccount(json, expectedName, password);
             } else {
                 json.skipValue();
             }
@@ -116,10 +133,12 @@ public final class UserApiClient {
         return role;
     }
 
-    private static Role readAccount(JsonReader json, String expectedName)
+    private static Role readAccount(JsonReader json, String expectedName, String password)
             throws IOException, LookupException {
         String username = null;
         String type = null;
+        boolean sawPassword = false;
+        boolean matches = false;
         json.beginObject();
         while (json.hasNext()) {
             String field = json.nextName();
@@ -133,6 +152,12 @@ public final class UserApiClient {
                     throw new LookupException(Error.INVALID_RESPONSE);
                 }
                 type = json.nextString();
+            } else if (password != null && "password".equals(field)) {
+                if (sawPassword || json.peek() != JsonToken.STRING) {
+                    throw new LookupException(Error.INVALID_RESPONSE);
+                }
+                sawPassword = true;
+                matches = password.equals(json.nextString());
             } else {
                 json.skipValue();
             }
@@ -140,6 +165,10 @@ public final class UserApiClient {
         json.endObject();
         if (!expectedName.equals(username) || type == null) {
             throw new LookupException(Error.INVALID_RESPONSE);
+        }
+        if (password != null) {
+            if (!sawPassword) throw new LookupException(Error.INVALID_RESPONSE);
+            if (!matches) throw new LookupException(Error.INVALID_CREDENTIALS);
         }
         if ("employee".equals(type)) return Role.EMPLOYEE;
         if ("manager".equals(type)) return Role.MANAGER;
