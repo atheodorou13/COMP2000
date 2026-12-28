@@ -8,7 +8,6 @@ import android.view.View;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -17,10 +16,8 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-public class BookingDetailsActivity extends AppCompatActivity {
+public class BookingDetailsActivity extends EmployeeActivity {
 
-    // Use the same temporary account as MyBookingsActivity until login is connected.
-    private static final String TEST_USERNAME = "test_employee";
 
     private TextView room;
     private TextView date;
@@ -31,8 +28,7 @@ public class BookingDetailsActivity extends AppCompatActivity {
     private int loadNumber;
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    protected void onEmployeeCreate(Bundle savedInstanceState) {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_booking_details);
 
@@ -66,8 +62,7 @@ public class BookingDetailsActivity extends AppCompatActivity {
     }
 
     @Override
-    protected void onStart() {
-        super.onStart();
+    protected void onEmployeeStart() {
 
         if (bookingId <= 0) {
             showMessage("No booking selected");
@@ -82,7 +77,7 @@ public class BookingDetailsActivity extends AppCompatActivity {
 
     private void loadBooking(int currentLoad) {
         try (BookingDatabaseHelper db = new BookingDatabaseHelper(getApplicationContext());
-             Cursor cursor = db.getBookingForUser(bookingId, TEST_USERNAME)) {
+             Cursor cursor = db.getBookingForUser(bookingId, employee().username)) {
 
             if (!cursor.moveToFirst()) {
                 displayResult(currentLoad, () -> showMessage("Booking unavailable"));
@@ -104,7 +99,7 @@ public class BookingDetailsActivity extends AppCompatActivity {
     private void displayResult(int currentLoad, Runnable update) {
         runOnUiThread(() -> {
             // Ignore a result if the screen has closed or a newer read has started.
-            if (currentLoad == loadNumber && !isFinishing() && !isDestroyed()) {
+            if (hasAccess() && currentLoad == loadNumber && !isFinishing() && !isDestroyed()) {
                 update.run();
             }
         });

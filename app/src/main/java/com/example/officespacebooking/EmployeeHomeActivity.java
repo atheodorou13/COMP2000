@@ -9,7 +9,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -18,7 +17,7 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Locale;
 
-public class EmployeeHomeActivity extends AppCompatActivity {
+public class EmployeeHomeActivity extends EmployeeActivity {
 
     // The next screen receives the same millisecond units used by SQLite.
     public static final String EXTRA_START_TIME = "start_time";
@@ -35,10 +34,13 @@ public class EmployeeHomeActivity extends AppCompatActivity {
     private int endMinutes = -1;
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    protected void onEmployeeCreate(Bundle savedInstanceState) {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_employee_home);
+
+        TextView welcome = findViewById(R.id.txtWelcome);
+        welcome.setText("Signed in as " + employee().username);
+        findViewById(R.id.btnEmployeeSignOut).setOnClickListener(v -> signOut());
 
         dateButton = findViewById(R.id.btnSelectDate);
         startButton = findViewById(R.id.btnStartTime);

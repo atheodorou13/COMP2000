@@ -11,7 +11,6 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -23,10 +22,8 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-public class CancellationConfirmationActivity extends AppCompatActivity {
+public class CancellationConfirmationActivity extends EmployeeActivity {
 
-    // Use the same temporary account as My Bookings until login is connected.
-    private static final String TEST_USERNAME = "test_employee";
 
     private TextView room;
     private TextView date;
@@ -44,8 +41,7 @@ public class CancellationConfirmationActivity extends AppCompatActivity {
     };
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    protected void onEmployeeCreate(Bundle savedInstanceState) {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_cancellation_confirmation);
 
@@ -73,10 +69,11 @@ public class CancellationConfirmationActivity extends AppCompatActivity {
         });
 
         model.stage.observe(this, this::render);
-        model.load(getApplicationContext(), getIntent().getIntExtra("booking_id", -1));
+        model.load(getApplicationContext(), employee(), getIntent().getIntExtra("booking_id", -1));
     }
 
     private void render(Stage stage) {
+        if (!hasAccess()) return;
         boolean saving = stage == Stage.SAVING || stage == Stage.CANCELLED;
         waitForSave.setEnabled(saving);
         findViewById(R.id.btnKeepBooking).setEnabled(!saving);
@@ -139,12 +136,13 @@ public class CancellationConfirmationActivity extends AppCompatActivity {
     // Keep the selected booking and any in-progress write across screen rotations.
     public static class CancellationModel extends ViewModel {
         private final MutableLiveData<Stage> stage = new MutableLiveData<>();
+        private UserSession owner;
         private int bookingId;
         private String name;
         private long start;
         private long end;
 
-        private void load(Context app, int id) {
+        private void load(Context app, UserSession account, int id) {
             if (stage.getValue() != null) {
                 return;
             }
@@ -153,11 +151,12 @@ public class CancellationConfirmationActivity extends AppCompatActivity {
                 return;
             }
 
+            owner = account;
             bookingId = id;
             stage.setValue(Stage.LOADING);
             new Thread(() -> {
                 try (BookingDatabaseHelper db = new BookingDatabaseHelper(app);
-                     Cursor cursor = db.getBookingForUser(bookingId, TEST_USERNAME)) {
+                     Cursor cursor = db.getBookingForUser(bookingId, owner.username)) {
                     if (!cursor.moveToFirst()) {
                         stage.postValue(Stage.UNAVAILABLE);
                         return;
@@ -182,14 +181,15 @@ public class CancellationConfirmationActivity extends AppCompatActivity {
 
         private void confirm(Context app) {
             // Change state before starting the worker so a second tap cannot submit again.
-            if (stage.getValue() != Stage.READY) {
+            if (stage.getValue() != Stage.READY || !owner.isActiveEmployee()) {
                 return;
             }
             stage.setValue(Stage.SAVING);
             new Thread(() -> {
                 try (BookingDatabaseHelper db = new BookingDatabaseHelper(app)) {
                     // The helper checks the owner and status again inside the UPDATE.
-                    int updated = db.cancelBooking(bookingId, TEST_USERNAME);
+                    if (!owner.isActiveEmployee()) return;
+                    int updated = db.cancelBooking(bookingId, owner.username);
                     stage.postValue(updated == 1 ? Stage.CANCELLED : Stage.UNAVAILABLE);
                 } catch (RuntimeException error) {
                     Log.e("BookingDB", "Unable to cancel booking", error);

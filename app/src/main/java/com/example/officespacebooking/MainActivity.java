@@ -16,8 +16,6 @@ import androidx.core.view.WindowInsetsCompat;
 public class MainActivity extends AppCompatActivity {
 
     private static final String DATABASE_KEY = "coursework_database";
-    // Existing SQLite screens still use this account. Remove when those screens use a session.
-    private static final String LEGACY_BOOKING_OWNER = "test_employee";
 
     private final UserApiClient api = new UserApiClient();
     private SharedPreferences settings;
@@ -45,10 +43,26 @@ public class MainActivity extends AppCompatActivity {
         message = findViewById(R.id.loginMessage);
         login.setOnClickListener(v -> signIn());
         findViewById(R.id.btnSignOut).setOnClickListener(v -> showLogin());
-        showLogin();
+        UserSession account = UserSession.current();
+        if (account != null && account.role == UserApiClient.Role.MANAGER) {
+            showManager(account.username);
+        } else {
+            showLogin();
+        }
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        // Back from the employee home screen ends the employee session.
+        UserSession account = UserSession.current();
+        if (account != null && account.role == UserApiClient.Role.EMPLOYEE) showLogin();
     }
 
     private void showLogin() {
+        UserSession.clear();
+        TextView accountName = findViewById(R.id.accountName);
+        accountName.setText("");
         findViewById(R.id.accountPanel).setVisibility(View.GONE);
         findViewById(R.id.loginForm).setVisibility(View.VISIBLE);
         findViewById(R.id.setupPanel).setVisibility(
@@ -92,10 +106,11 @@ public class MainActivity extends AppCompatActivity {
                 }
                 databaseField.setText("");
                 showLogin();
-                if (role == UserApiClient.Role.EMPLOYEE && LEGACY_BOOKING_OWNER.equals(name)) {
+                UserSession.start(name, role);
+                if (role == UserApiClient.Role.EMPLOYEE) {
                     startActivity(new Intent(MainActivity.this, EmployeeHomeActivity.class));
                 } else {
-                    showAccount(name, role);
+                    showManager(name);
                 }
             }
 
@@ -121,12 +136,12 @@ public class MainActivity extends AppCompatActivity {
         login.setText(value ? "Signing in…" : "Log in");
     }
 
-    // Temporary destination until the manager dashboard and per-user booking screens are ready.
-    private void showAccount(String name, UserApiClient.Role role) {
+    // Temporary destination until the manager dashboard is ready.
+    private void showManager(String name) {
         findViewById(R.id.loginForm).setVisibility(View.GONE);
         TextView title = findViewById(R.id.accountTitle);
         TextView account = findViewById(R.id.accountName);
-        title.setText(role == UserApiClient.Role.MANAGER ? "Manager" : "Employee");
+        title.setText("Manager");
         account.setText("Signed in as " + name);
         findViewById(R.id.accountPanel).setVisibility(View.VISIBLE);
     }

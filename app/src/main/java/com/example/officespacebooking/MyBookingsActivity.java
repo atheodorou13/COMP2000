@@ -10,7 +10,6 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -21,10 +20,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-public class MyBookingsActivity extends AppCompatActivity {
+public class MyBookingsActivity extends EmployeeActivity {
 
-    // Use the same temporary account as the details and cancellation screens.
-    private static final String TEST_USERNAME = "test_employee";
     private static final String SHOW_PAST = "show_past";
 
     private LinearLayout container;
@@ -39,8 +36,7 @@ public class MyBookingsActivity extends AppCompatActivity {
     private final SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm", Locale.UK);
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    protected void onEmployeeCreate(Bundle savedInstanceState) {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_my_bookings);
 
@@ -71,8 +67,7 @@ public class MyBookingsActivity extends AppCompatActivity {
     }
 
     @Override
-    protected void onStart() {
-        super.onStart();
+    protected void onEmployeeStart() {
         // Read again after leaving the screen so changes to a booking are reflected.
         bookings = null;
         container.removeAllViews();
@@ -84,21 +79,21 @@ public class MyBookingsActivity extends AppCompatActivity {
     @Override
     protected void onStop() {
         loadNumber++;
-        container.removeCallbacks(refreshAtEnd);
+        if (container != null) container.removeCallbacks(refreshAtEnd);
         super.onStop();
     }
 
     private void loadBookings(int currentLoad) {
         List<Booking> rows = new ArrayList<>();
         try (BookingDatabaseHelper db = new BookingDatabaseHelper(getApplicationContext());
-             Cursor cursor = db.getBookingsForUser(TEST_USERNAME)) {
+             Cursor cursor = db.getBookingsForUser(employee().username)) {
             while (cursor.moveToNext()) {
                 rows.add(new Booking(cursor));
             }
         } catch (RuntimeException error) {
             Log.e("BookingDB", "Unable to read bookings", error);
             runOnUiThread(() -> {
-                if (currentLoad != loadNumber) return;
+                if (!hasAccess() || currentLoad != loadNumber) return;
                 container.removeAllViews();
                 addMessage("Unable to load bookings. Please reopen My Bookings.");
             });
@@ -107,7 +102,7 @@ public class MyBookingsActivity extends AppCompatActivity {
 
         rows.sort((a, b) -> Long.compare(a.start, b.start));
         runOnUiThread(() -> {
-            if (currentLoad != loadNumber) return;
+            if (!hasAccess() || currentLoad != loadNumber) return;
             bookings = rows;
             displayBookings();
         });
@@ -127,6 +122,7 @@ public class MyBookingsActivity extends AppCompatActivity {
     }
 
     private void displayBookings() {
+        if (!hasAccess()) return;
         if (bookings == null) return;
         container.removeCallbacks(refreshAtEnd);
         container.removeAllViews();

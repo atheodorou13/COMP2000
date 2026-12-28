@@ -6,7 +6,6 @@ import android.view.View;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -16,11 +15,10 @@ import java.util.Date;
 import java.util.Locale;
 
 // This screen only displays the saved request. Reopening it never inserts a row.
-public class RequestConfirmationActivity extends AppCompatActivity {
+public class RequestConfirmationActivity extends EmployeeActivity {
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    protected void onEmployeeCreate(Bundle savedInstanceState) {
 
         Intent receipt = getIntent();
         long id = receipt.getLongExtra("booking_id", -1L);

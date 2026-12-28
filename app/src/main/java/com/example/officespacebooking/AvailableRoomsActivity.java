@@ -9,7 +9,6 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -22,7 +21,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-public class AvailableRoomsActivity extends AppCompatActivity {
+public class AvailableRoomsActivity extends EmployeeActivity {
 
     public static final String EXTRA_ROOM_ID = "room_id";
     public static final String EXTRA_ROOM_NAME = "room_name";
@@ -36,8 +35,7 @@ public class AvailableRoomsActivity extends AppCompatActivity {
     private int searchNumber;
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    protected void onEmployeeCreate(Bundle savedInstanceState) {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_available_rooms);
 
@@ -60,8 +58,7 @@ public class AvailableRoomsActivity extends AppCompatActivity {
     }
 
     @Override
-    protected void onStart() {
-        super.onStart();
+    protected void onEmployeeStart() {
         // Read again when the employee returns from another screen.
         int currentSearch = ++searchNumber;
         roomList.removeAllViews();
@@ -102,7 +99,7 @@ public class AvailableRoomsActivity extends AppCompatActivity {
         } catch (RuntimeException error) {
             Log.e("BookingDB", "Unable to check room availability", error);
             runOnUiThread(() -> {
-                if (currentSearch == searchNumber) {
+                if (hasAccess() && currentSearch == searchNumber) {
                     roomCount.setText("Unable to check availability. Go back and try again.");
                 }
             });
@@ -110,7 +107,7 @@ public class AvailableRoomsActivity extends AppCompatActivity {
         }
 
         runOnUiThread(() -> {
-            if (currentSearch != searchNumber || hasExpired()) return;
+            if (!hasAccess() || currentSearch != searchNumber || hasExpired()) return;
             if (rooms.isEmpty()) {
                 roomCount.setText("No rooms are available. Go back and try another time.");
                 return;

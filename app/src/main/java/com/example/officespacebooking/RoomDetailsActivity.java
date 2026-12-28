@@ -15,7 +15,6 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -25,12 +24,10 @@ import java.util.Date;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
-public class RoomDetailsActivity extends AppCompatActivity {
+public class RoomDetailsActivity extends EmployeeActivity {
 
     public static final String EXTRA_NOTES = "booking_notes";
 
-    // This matches My Bookings until the app uses the signed-in employee.
-    private static final String TEST_USERNAME = "test_employee";
     private RequestModel model;
     private final OnBackPressedCallback waitForSave = new OnBackPressedCallback(false) {
         @Override
@@ -51,8 +48,7 @@ public class RoomDetailsActivity extends AppCompatActivity {
     private final Runnable expireSelection = this::updateAvailability;
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    protected void onEmployeeCreate(Bundle savedInstanceState) {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_room_details);
 
@@ -90,7 +86,7 @@ public class RoomDetailsActivity extends AppCompatActivity {
                     updateAvailability();
                     return;
                 }
-                model.submit(getApplicationContext(), roomId, start, end,
+                model.submit(getApplicationContext(), employee(), roomId, start, end,
                         notes.getText().toString().trim());
             });
         }
@@ -132,19 +128,18 @@ public class RoomDetailsActivity extends AppCompatActivity {
     }
 
     @Override
-    protected void onStart() {
-        super.onStart();
+    protected void onEmployeeStart() {
         updateAvailability();
     }
 
     @Override
     protected void onStop() {
-        status.removeCallbacks(expireSelection);
+        if (status != null) status.removeCallbacks(expireSelection);
         super.onStop();
     }
 
     private void updateAvailability() {
-        if (isFinishing() || isDestroyed()) return;
+        if (!hasAccess() || isFinishing() || isDestroyed()) return;
         status.removeCallbacks(expireSelection);
         Stage stage = model.stage.getValue();
         if (stage == Stage.SUBMITTED) {
@@ -206,12 +201,13 @@ public class RoomDetailsActivity extends AppCompatActivity {
         private long bookingId;
         private String savedNotes;
 
-        private void submit(Context app, int roomId, long start, long end, String text) {
+        private void submit(Context app, UserSession owner, int roomId, long start, long end, String text) {
+            if (!owner.isActiveEmployee()) return;
             if (stage.getValue() != null && stage.getValue() != Stage.FAILED) return;
             stage.setValue(Stage.SAVING);
             new Thread(() -> {
                 try (BookingDatabaseHelper helper = new BookingDatabaseHelper(app)) {
-                    long result = saveRequest(helper, roomId, start, end, text);
+                    long result = saveRequest(helper, owner, roomId, start, end, text);
                     if (result > 0) {
                         bookingId = result;
                         savedNotes = text;
@@ -227,7 +223,7 @@ public class RoomDetailsActivity extends AppCompatActivity {
             }).start();
         }
 
-        private static long saveRequest(BookingDatabaseHelper helper, int roomId,
+        private static long saveRequest(BookingDatabaseHelper helper, UserSession owner, int roomId,
                                         long start, long end, String text) {
             SQLiteDatabase db = helper.getWritableDatabase();
             // The same helper and thread let addBooking join this transaction.
@@ -243,7 +239,8 @@ public class RoomDetailsActivity extends AppCompatActivity {
                 }
 
                 // The existing helper checks overlaps and inserts Pending bookings.
-                long id = helper.addBooking(roomId, TEST_USERNAME, TEST_USERNAME, start, end);
+                if (!owner.isActiveEmployee()) return -1;
+                long id = helper.addBooking(roomId, owner.username, owner.username, start, end);
                 if (id <= 0) return -1;
 
                 if (!text.isEmpty()) {
