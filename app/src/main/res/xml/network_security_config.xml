@@ -1,0 +1,8 @@
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+
+    <!-- The COMP2000 coursework API uses HTTP. Use test accounts only. -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">10.240.72.28</domain>
+    </domain-config>
+</network-security-config>

@@ -21,7 +21,7 @@ public class MainActivity extends AppCompatActivity {
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_main);
 
-        // Initialise the local SQLite database
+               // Initialise the local SQLite database
         // on a background thread.
         new Thread(() -> {
             dbHelper = new BookingDatabaseHelper(
