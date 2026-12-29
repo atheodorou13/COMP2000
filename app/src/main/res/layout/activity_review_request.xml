@@ -1,0 +1,152 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FFFBFE"
+    android:fillViewport="true"
+    android:fadeScrollbars="false"
+    tools:context=".ReviewRequestActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:gravity="center_horizontal">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Review Request"
+            android:textColor="#01188E"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:background="#FBE1E5"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <TextView
+                android:id="@+id/txtReviewEmployee"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="#242631"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                tools:text="Employee: test_employee" />
+
+            <TextView
+                android:id="@+id/txtReviewType"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Request: New Booking"
+                android:textColor="#242631"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/txtReviewRoom"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:textColor="#242631"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                tools:text="Meeting Room 4" />
+
+            <TextView
+                android:id="@+id/txtReviewDate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:textColor="#242631"
+                android:textSize="16sp"
+                tools:text="06 Jan 2027" />
+
+            <TextView
+                android:id="@+id/txtReviewTime"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:textColor="#242631"
+                android:textSize="16sp"
+                tools:text="10:00 - 11:00" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Additional notes"
+                android:textColor="#242631"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/txtReviewNotes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textColor="#242631"
+                android:textSize="16sp"
+                tools:text="Team planning meeting" />
+
+            <TextView
+                android:id="@+id/txtReviewStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:textColor="#805500"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:text="Loading request..."
+                tools:text="Status: Pending" />
+
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnApproveRequest"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:minHeight="56dp"
+            android:backgroundTint="#187044"
+            android:text="Approve Request"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:enabled="false" />
+
+        <Button
+            android:id="@+id/btnRejectRequest"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minHeight="56dp"
+            android:backgroundTint="#C62828"
+            android:text="Reject Request"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:enabled="false" />
+
+        <Button
+            android:id="@+id/btnReviewBack"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:minHeight="56dp"
+            android:backgroundTint="#535466"
+            android:text="Back"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp" />
+
+    </LinearLayout>
+
+</ScrollView>
