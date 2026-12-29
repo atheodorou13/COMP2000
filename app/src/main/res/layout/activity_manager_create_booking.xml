@@ -95,7 +95,32 @@
                         android:textSize="16sp"
                         android:textStyle="bold" />
 
+                    <TextView
+                        android:id="@+id/txtEmployeeListStatus"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:accessibilityLiveRegion="polite"
+                        android:textColor="#242631"
+                        android:textSize="16sp"
+                        android:visibility="gone" />
+
+                    <Button
+                        android:id="@+id/btnRetryEmployees"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:minHeight="48dp"
+                        android:backgroundTint="#535466"
+                        android:text="Retry"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF"
+                        android:visibility="gone" />
+
                     <Spinner
+                        android:theme="@style/ThemeOverlay.AppCompat.Light"
+                        android:saveEnabled="false"
+                        android:visibility="gone"
                         android:id="@+id/spinnerEmployee"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
