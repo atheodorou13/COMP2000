@@ -1,13 +1,17 @@
 package com.example.officespacebooking;
 
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ArrayAdapter;
+import android.widget.LinearLayout;
 import android.widget.RadioGroup;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import com.google.android.material.button.MaterialButton;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +26,11 @@ import androidx.core.view.WindowInsetsCompat;
 public class ManagerCreateBookingActivity extends AppCompatActivity {
     private UserSession manager;
     private BookingTimePicker times;
+    private AlertDialog results;
     private AlertDialog preview;
+    private int searchNumber;
+    private String reopenFor;
+    private boolean resumed;
     private final EmployeeDirectory directory = new EmployeeDirectory();
     private RadioGroup bookingFor;
     private View employeeSection, retry;
@@ -46,9 +54,10 @@ public class ManagerCreateBookingActivity extends AppCompatActivity {
         });
 
         times = new BookingTimePicker(this, savedInstanceState);
-        TextView checkButton = findViewById(R.id.btnFindRooms);
-        checkButton.setText("Check booking details");
-        checkButton.setOnClickListener(v -> checkDetails());
+        findViewById(R.id.btnFindRooms).setOnClickListener(v -> findRooms());
+        if (savedInstanceState != null) {
+            reopenFor = savedInstanceState.getString("search_recipient");
+        }
 
         bookingFor = findViewById(R.id.rgBookingFor);
         employeeSection = findViewById(R.id.layoutEmployeeSelection);
@@ -62,11 +71,14 @@ public class ManagerCreateBookingActivity extends AppCompatActivity {
             restoreEmployee = savedInstanceState.getString("selected_employee");
             bookingFor.check(R.id.rbEmployee);
         }
-        bookingFor.setOnCheckedChangeListener((group, id) -> showBookingOptions());
+        bookingFor.setOnCheckedChangeListener((group, id) -> {
+            reopenFor = null;
+            showBookingOptions();
+        });
         showBookingOptions();
     }
 
-    private void checkDetails() {
+    private void findRooms() {
         if (!checkAccess()) return;
         String bookedFor = manager.username;
         if (forEmployee()) {
@@ -82,10 +94,107 @@ public class ManagerCreateBookingActivity extends AppCompatActivity {
         BookingTimePicker.Slot slot = times.validatedSlot();
         if (slot == null) return;
 
-        // Checking the form does not reserve a room or change SQLite.
+        showRooms(bookedFor, slot);
+    }
+
+    private void showRooms(String bookedFor, BookingTimePicker.Slot slot) {
+        if (results != null && results.isShowing()) return;
+        View panel = getLayoutInflater().inflate(R.layout.dialog_manager_rooms, null, false);
+        TextView details = panel.findViewById(R.id.txtManagerSearchDetails);
+        details.setText("Booking for " + bookedFor + "\n" + slot.description());
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setView(panel)
+                .setNegativeButton("Back", null)
+                .show();
+        results = dialog;
+        reopenFor = bookedFor;
+        dialog.setOnDismissListener(ignored -> {
+            if (results == dialog) {
+                results = null;
+                reopenFor = null;
+                searchNumber++;
+            }
+        });
+        panel.findViewById(R.id.btnManagerRoomRetry).setOnClickListener(v ->
+                loadRooms(dialog, panel, bookedFor, slot));
+        loadRooms(dialog, panel, bookedFor, slot);
+    }
+
+    private void loadRooms(AlertDialog dialog, View panel, String bookedFor,
+                           BookingTimePicker.Slot slot) {
+        if (!checkAccess() || !dialog.isShowing()) return;
+        TextView count = panel.findViewById(R.id.txtManagerAvailability);
+        LinearLayout choices = panel.findViewById(R.id.managerRoomChoices);
+        View retrySearch = panel.findViewById(R.id.btnManagerRoomRetry);
+        choices.removeAllViews();
+        retrySearch.setVisibility(View.GONE);
+        if (hasExpired(slot, count, choices)) return;
+        count.setText("Checking availability…");
+        int request = ++searchNumber;
+        new Thread(() -> {
+            List<ManagerRoomSearch.Room> found;
+            try {
+                found = ManagerRoomSearch.find(getApplicationContext(), manager, slot.start, slot.end);
+            } catch (RuntimeException error) {
+                found = null;
+            }
+            List<ManagerRoomSearch.Room> rooms = found;
+            runOnUiThread(() -> {
+                if (request != searchNumber || results != dialog || !dialog.isShowing()
+                        || !checkAccess() || hasExpired(slot, count, choices)) return;
+                if (rooms == null) {
+                    count.setText("Could not check availability. Please try again.");
+                    retrySearch.setVisibility(View.VISIBLE);
+                } else if (rooms.isEmpty()) {
+                    count.setText("No rooms available. Go back and choose another time.");
+                } else {
+                    count.setText(rooms.size() == 1 ? "1 room available"
+                            : rooms.size() + " rooms available");
+                    for (ManagerRoomSearch.Room room : rooms) {
+                        MaterialButton button = roomButton(room);
+                        button.setOnClickListener(v -> {
+                            if (request != searchNumber || !dialog.isShowing() || !checkAccess()
+                                    || hasExpired(slot, count, choices)) return;
+                            previewRoom(room, bookedFor, slot);
+                        });
+                        choices.addView(button);
+                    }
+                }
+            });
+        }).start();
+    }
+
+    private boolean hasExpired(BookingTimePicker.Slot slot, TextView count, LinearLayout choices) {
+        if (slot.start > System.currentTimeMillis()) return false;
+        choices.removeAllViews();
+        count.setText("This start time has passed. Go back and choose a later time.");
+        return true;
+    }
+
+    private MaterialButton roomButton(ManagerRoomSearch.Room room) {
+        MaterialButton button = new MaterialButton(this);
+        button.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        button.setMinHeight(Math.round(54 * getResources().getDisplayMetrics().density));
+        button.setText(room.name);
+        button.setAllCaps(false);
+        button.setTextSize(16);
+        button.setBackgroundTintList(ColorStateList.valueOf(0xFF00B8C4));
+        button.setTextColor(0xFF002F33);
+        button.setIconResource("Seminar".equalsIgnoreCase(room.type)
+                ? R.drawable.jamboard_kiosk_24dp_ffffff_fill0_wght400_grad0_opsz24
+                : R.drawable.room);
+        button.setIconGravity(MaterialButton.ICON_GRAVITY_TEXT_START);
+        button.setIconTint(ColorStateList.valueOf(0xFF002F33));
+        return button;
+    }
+
+    private void previewRoom(ManagerRoomSearch.Room room, String bookedFor,
+                             BookingTimePicker.Slot slot) {
+        if (preview != null && preview.isShowing()) return;
         preview = new AlertDialog.Builder(this)
                 .setTitle("Booking details")
-                .setMessage("Booking for " + bookedFor + "\n" + slot.description()
+                .setMessage(room.name + "\nBooking for " + bookedFor + "\n" + slot.description()
                         + "\n\nNo room has been booked.")
                 .setPositiveButton("OK", null)
                 .show();
@@ -149,6 +258,7 @@ public class ManagerCreateBookingActivity extends AppCompatActivity {
         status.setVisibility(View.GONE);
         retry.setVisibility(View.GONE);
         employeeSpinner.setVisibility(View.VISIBLE);
+        restoreSearchIfReady();
     }
 
     @Override
@@ -156,6 +266,7 @@ public class ManagerCreateBookingActivity extends AppCompatActivity {
         super.onSaveInstanceState(state);
         if (times == null || !manager.isActiveManager()) return;
         times.saveState(state);
+        if (reopenFor != null) state.putString("search_recipient", reopenFor);
         if (!forEmployee()) return;
         state.putBoolean("for_employee", true);
         String selected = employeeSpinner.getSelectedItemPosition() > 0
@@ -167,14 +278,42 @@ public class ManagerCreateBookingActivity extends AppCompatActivity {
     protected void onDestroy() {
         generation++;
         if (times != null) times.dismiss();
-        if (preview != null && preview.isShowing()) preview.dismiss();
+        closeSearch();
         super.onDestroy();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        checkAccess();
+        resumed = true;
+        if (checkAccess()) restoreSearchIfReady();
+    }
+
+    private void restoreSearchIfReady() {
+        if (!resumed || reopenFor == null || (results != null && results.isShowing())) return;
+        if (forEmployee() && employeeSpinner.getAdapter() == null) return;
+        String name = forEmployee() ? (String) employeeSpinner.getSelectedItem() : manager.username;
+        boolean sameRecipient = reopenFor.equals(name);
+        reopenFor = null;
+        if (sameRecipient) findRooms();
+    }
+
+    @Override
+    protected void onStop() {
+        resumed = false;
+        closeSearch();
+        super.onStop();
+    }
+
+    private void closeSearch() {
+        searchNumber++;
+        if (preview != null) preview.dismiss();
+        preview = null;
+        if (results != null) {
+            results.setOnDismissListener(null);
+            results.dismiss();
+            results = null;
+        }
     }
 
     private boolean checkAccess() {
