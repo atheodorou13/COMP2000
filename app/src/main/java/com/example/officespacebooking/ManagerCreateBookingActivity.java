@@ -1,5 +1,6 @@
 package com.example.officespacebooking;
 
+import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
@@ -17,6 +18,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
+import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.ViewModel;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -28,6 +33,7 @@ public class ManagerCreateBookingActivity extends AppCompatActivity {
     private BookingTimePicker times;
     private AlertDialog results;
     private AlertDialog preview;
+    private AlertDialog confirmation;
     private int searchNumber;
     private String reopenFor;
     private boolean resumed;
@@ -38,11 +44,20 @@ public class ManagerCreateBookingActivity extends AppCompatActivity {
     private Spinner employeeSpinner;
     private int generation;
     private String restoreEmployee;
+    private BookingModel booking;
+    private final OnBackPressedCallback waitForBooking = new OnBackPressedCallback(false) {
+        @Override
+        public void handleOnBackPressed() {
+            Toast.makeText(ManagerCreateBookingActivity.this,
+                    "Saving booking…", Toast.LENGTH_SHORT).show();
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        manager = UserSession.current();
+        booking = new ViewModelProvider(this).get(BookingModel.class);
+        manager = booking.owner;
         if (!checkAccess()) return;
 
         EdgeToEdge.enable(this);
@@ -76,10 +91,12 @@ public class ManagerCreateBookingActivity extends AppCompatActivity {
             showBookingOptions();
         });
         showBookingOptions();
+        getOnBackPressedDispatcher().addCallback(this, waitForBooking);
+        booking.result.observe(this, this::showSaveResult);
     }
 
     private void findRooms() {
-        if (!checkAccess()) return;
+        if (!checkAccess() || booking.result.getValue() != null) return;
         String bookedFor = manager.username;
         if (forEmployee()) {
             // Index zero is the prompt. A loading or unavailable list has no selection.
@@ -199,8 +216,101 @@ public class ManagerCreateBookingActivity extends AppCompatActivity {
                         + slot.description()
                         + "\n\nThis booking will be approved immediately upon confirmation.")
                 .setNegativeButton("Cancel", null)
-                .setPositiveButton("Confirm Booking", null)
+                .setPositiveButton("Confirm Booking", (dialog, which) -> {
+                    if (preview != dialog || !checkAccess() || booking.result.getValue() != null) {
+                        return;
+                    }
+                    if (results == null || !results.isShowing()) return;
+                    closeSearch();
+                    if (slot.start <= System.currentTimeMillis()) {
+                        Toast.makeText(this, "Choose a later start time.", Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    // Use the exact room, recipient and times shown in this confirmation.
+                    booking.save(getApplicationContext(), room, bookedFor, slot);
+                })
                 .show();
+    }
+
+    private void showSaveResult(Long result) {
+        if (result == null || !checkAccess()) return;
+        boolean saving = result == BookingModel.SAVING;
+        waitForBooking.setEnabled(saving);
+        int[] controls = {R.id.rbMyself, R.id.rbEmployee, R.id.spinnerEmployee,
+                R.id.btnRetryEmployees, R.id.btnSelectDate, R.id.btnStartTime,
+                R.id.btnEndTime, R.id.btnFindRooms, R.id.btnManagerBookingBack};
+        for (int id : controls) findViewById(id).setEnabled(!saving);
+        TextView search = findViewById(R.id.btnFindRooms);
+        search.setText(saving ? "Saving booking…" : "Find Available Rooms");
+        if (saving) return;
+
+        if (result > 0) {
+            showConfirmationIfReady();
+            return;
+        }
+
+        booking.result.setValue(null);
+        String message;
+        if (result == BookingDatabaseHelper.ROOM_UNAVAILABLE) {
+            message = "That room is no longer available. Refreshing the room list.";
+            reopenFor = booking.recipient;
+            restoreSearchIfReady();
+        } else if (result == BookingDatabaseHelper.INVALID_TIME) {
+            message = "Choose a future start time and a later end time.";
+        } else {
+            message = "Could not save this booking. Please try again.";
+        }
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+    }
+
+    // The saved result stays in the ViewModel. Reopening this dialogue never saves again.
+    private void showConfirmationIfReady() {
+        Long id = booking.result.getValue();
+        if (!resumed || id == null || id <= 0 || !checkAccess()) return;
+        if (confirmation != null && confirmation.isShowing()) return;
+
+        confirmation = new AlertDialog.Builder(this)
+                .setTitle("Booking confirmed")
+                .setMessage("Booking #" + id + "\nStatus: Approved\n\n"
+                        + booking.roomName + "\n" + booking.when
+                        + "\n\nBooked for: " + booking.recipient
+                        + "\nBooked by: " + manager.username)
+                .setCancelable(false)
+                .setPositiveButton("Done", (dialog, which) -> finish())
+                .show();
+    }
+
+    private void dismissConfirmation() {
+        if (confirmation != null) confirmation.dismiss();
+        confirmation = null;
+    }
+
+    // Retain the running operation across rotation without holding an Activity reference.
+    public static class BookingModel extends ViewModel {
+        private static final long SAVING = 0L;
+        private final UserSession owner = UserSession.current();
+        private final MutableLiveData<Long> result = new MutableLiveData<>();
+        private String recipient;
+        private String roomName;
+        private String when;
+
+        void save(Context app, ManagerRoomSearch.Room room, String bookedFor,
+                  BookingTimePicker.Slot slot) {
+            if (result.getValue() != null || owner == null || !owner.isActiveManager()) return;
+            recipient = bookedFor;
+            roomName = room.name;
+            when = slot.description();
+            result.setValue(SAVING);
+            new Thread(() -> {
+                long outcome;
+                try (BookingDatabaseHelper helper = new BookingDatabaseHelper(app)) {
+                    outcome = helper.addManagerBooking(owner, room.id, bookedFor, slot.start, slot.end);
+                } catch (RuntimeException error) {
+                    outcome = BookingDatabaseHelper.SAVE_FAILED;
+                }
+                result.postValue(outcome);
+            }, "ManagerBookingSave").start();
+        }
     }
 
     private boolean forEmployee() {
@@ -282,6 +392,7 @@ public class ManagerCreateBookingActivity extends AppCompatActivity {
         generation++;
         if (times != null) times.dismiss();
         closeSearch();
+        dismissConfirmation();
         super.onDestroy();
     }
 
@@ -289,11 +400,14 @@ public class ManagerCreateBookingActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         resumed = true;
-        if (checkAccess()) restoreSearchIfReady();
+        if (!checkAccess()) return;
+        showConfirmationIfReady();
+        restoreSearchIfReady();
     }
 
     private void restoreSearchIfReady() {
-        if (!resumed || reopenFor == null || (results != null && results.isShowing())) return;
+        if (!resumed || reopenFor == null || booking.result.getValue() != null
+                || (results != null && results.isShowing())) return;
         if (forEmployee() && employeeSpinner.getAdapter() == null) return;
         String name = forEmployee() ? (String) employeeSpinner.getSelectedItem() : manager.username;
         boolean sameRecipient = reopenFor.equals(name);
@@ -305,6 +419,7 @@ public class ManagerCreateBookingActivity extends AppCompatActivity {
     protected void onStop() {
         resumed = false;
         closeSearch();
+        dismissConfirmation();
         super.onStop();
     }
 
