@@ -179,7 +179,7 @@ public class MyBookingsActivity extends EmployeeActivity {
         date.setText(dateFormat.format(new Date(booking.start)));
         time.setText(timeFormat.format(new Date(booking.start)) + " - "
                 + timeFormat.format(new Date(booking.end)));
-        status.setText("Status: " + booking.status);
+        status.setText("Status: " + BookingDatabaseHelper.label(booking.status, booking.cancellation, booking.end));
         status.setTextColor(booking.statusColour());
 
         View details = card.findViewById(R.id.btnItemViewDetails);
@@ -197,19 +197,21 @@ public class MyBookingsActivity extends EmployeeActivity {
         final String room;
         final long start;
         final long end;
-        final String status;
+        final String status, cancellation;
 
         Booking(Cursor cursor) {
             id = cursor.getInt(cursor.getColumnIndexOrThrow("booking_id"));
             room = cursor.getString(cursor.getColumnIndexOrThrow("room_name"));
             start = cursor.getLong(cursor.getColumnIndexOrThrow("start_time"));
             end = cursor.getLong(cursor.getColumnIndexOrThrow("end_time"));
+            cancellation = cursor.getString(cursor.getColumnIndexOrThrow("cancellation"));
             status = cursor.getString(cursor.getColumnIndexOrThrow("status"));
         }
 
         boolean isClosed() {
             return "Cancelled".equals(status) || "Rejected".equals(status);
         }
+
         int statusColour() {
             if ("Approved".equals(status)) return 0xFF166334;
             if ("Pending".equals(status)) return 0xFF805500;

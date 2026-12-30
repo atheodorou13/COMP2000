@@ -8,7 +8,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 
 public class BookingDatabaseHelper extends SQLiteOpenHelper {
     private static final String DATABASE_NAME = "office_bookings.db";
-    private static final int DATABASE_VERSION = 2;
+    private static final int DATABASE_VERSION = 3;
 
     // Successful inserts return a positive booking ID.
     static final long SAVE_FAILED = -1L;
@@ -47,13 +47,19 @@ public class BookingDatabaseHelper extends SQLiteOpenHelper {
                 + "start_time INTEGER NOT NULL, "
                 + "end_time INTEGER NOT NULL, "
                 + "status TEXT NOT NULL DEFAULT 'Pending', "
+                + "cancellation TEXT NOT NULL DEFAULT 'None', "
                 + "FOREIGN KEY(room_id) REFERENCES rooms(room_id), "
                 + "CHECK(end_time > start_time))");
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        if (oldVersion < 2) createBookingsTable(db);
+        if (oldVersion < 2) {
+            createBookingsTable(db);
+        } else if (oldVersion < 3) {
+            // Preserve every booking and any associated notes on existing installations.
+            db.execSQL("ALTER TABLE bookings ADD COLUMN cancellation TEXT NOT NULL DEFAULT 'None'");
+        }
     }
 
     public boolean hasOverlappingBooking(int roomId, long startTime, long endTime) {
@@ -131,33 +137,73 @@ public class BookingDatabaseHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = getReadableDatabase();
         return db.rawQuery(
                 "SELECT bookings.booking_id, rooms.room_name, bookings.start_time, "
-                        + "bookings.end_time, bookings.status "
+                        + "bookings.end_time, bookings.status, bookings.cancellation "
                         + "FROM bookings INNER JOIN rooms ON bookings.room_id = rooms.room_id "
                         + "WHERE bookings.booked_for = ? ORDER BY bookings.start_time ASC",
                 new String[]{username});
     }
 
-    public int cancelBooking(int bookingId, String username) {
+    // Pending requests can be withdrawn. Approved rooms remain reserved during review.
+    boolean requestCancellation(UserSession owner, int id, String expectedStatus,
+                                String previous, long expectedStart, long expectedEnd) {
+        if (owner == null || !owner.isActiveEmployee()) return false;
+        boolean withdraw = "Pending".equals(expectedStatus);
+        if (!withdraw && !"Approved".equals(expectedStatus)) return false;
+        if (!"None".equals(previous) && !"Declined".equals(previous)) return false;
         SQLiteDatabase db = getWritableDatabase();
-        ContentValues values = new ContentValues();
-        values.put("status", "Cancelled");
-        return db.update("bookings", values,
-                "booking_id = ? AND booked_for = ? AND status IN ('Pending', 'Approved')",
-                new String[]{String.valueOf(bookingId), username});
+        db.beginTransaction();
+        try {
+            if (!owner.isActiveEmployee()) return false;
+            ContentValues values = new ContentValues();
+            if (withdraw) values.put("status", "Cancelled");
+            else values.put("cancellation", "Requested");
+            int count = db.update("bookings", values,
+                    "booking_id = ? AND booked_for = ? AND status = ? AND cancellation = ? "
+                            + "AND start_time = ? AND end_time = ? AND end_time > ?",
+                    new String[]{String.valueOf(id), owner.username, expectedStatus, previous,
+                            String.valueOf(expectedStart), String.valueOf(expectedEnd),
+                            String.valueOf(System.currentTimeMillis())});
+            if (count != 1 || !owner.isActiveEmployee()) return false;
+            db.setTransactionSuccessful();
+            return true;
+        } finally {
+            db.endTransaction();
+        }
     }
 
-    public int deleteCancelledBooking(int bookingId, String username) {
+    boolean deleteHistory(UserSession owner, int id) {
+        if (owner == null || !owner.isActiveEmployee()) return false;
         SQLiteDatabase db = getWritableDatabase();
-        return db.delete("bookings",
-                "booking_id = ? AND booked_for = ? AND status IN ('Cancelled', 'Rejected')",
-                new String[]{String.valueOf(bookingId), username});
+        db.beginTransaction();
+        try {
+            if (!owner.isActiveEmployee()) return false;
+            int rows = db.delete("bookings",
+                    "booking_id = ? AND booked_for = ? AND status IN ('Cancelled', 'Rejected')",
+                    new String[]{String.valueOf(id), owner.username});
+            if (rows != 1 || !owner.isActiveEmployee()) return false;
+            db.setTransactionSuccessful();
+            return true;
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    static String label(String status, String cancellation, long end) {
+        if ("Approved".equals(status)) {
+            if ("Requested".equals(cancellation)) {
+                return end <= System.currentTimeMillis() ? "Ended · cancellation expired"
+                        : "Approved · cancellation requested";
+            }
+            if ("Declined".equals(cancellation)) return "Approved · cancellation declined";
+        }
+        return status;
     }
 
     public Cursor getBookingForUser(int bookingId, String username) {
         SQLiteDatabase db = getReadableDatabase();
         return db.rawQuery(
                 "SELECT bookings.booking_id, rooms.room_name, bookings.start_time, "
-                        + "bookings.end_time, bookings.status "
+                        + "bookings.end_time, bookings.status, bookings.cancellation "
                         + "FROM bookings INNER JOIN rooms ON bookings.room_id = rooms.room_id "
                         + "WHERE bookings.booking_id = ? AND bookings.booked_for = ?",
                 new String[]{String.valueOf(bookingId), username});

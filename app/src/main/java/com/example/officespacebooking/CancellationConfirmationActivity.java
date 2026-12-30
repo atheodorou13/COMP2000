@@ -10,6 +10,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AlertDialog;
 import androidx.activity.OnBackPressedCallback;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -30,6 +31,7 @@ public class CancellationConfirmationActivity extends EmployeeActivity {
     private TextView time;
     private TextView confirmButton;
     private CancellationModel model;
+    private AlertDialog receipt;
 
     // Once the user confirms, let the database finish before leaving the screen.
     private final OnBackPressedCallback waitForSave = new OnBackPressedCallback(false) {
@@ -74,14 +76,20 @@ public class CancellationConfirmationActivity extends EmployeeActivity {
 
     private void render(Stage stage) {
         if (!hasAccess()) return;
-        boolean saving = stage == Stage.SAVING || stage == Stage.CANCELLED;
+        boolean saving = stage == Stage.SAVING || stage == Stage.CANCELLED || stage == Stage.SENT;
         waitForSave.setEnabled(saving);
         findViewById(R.id.btnKeepBooking).setEnabled(!saving);
         findViewById(R.id.btnBack6).setEnabled(!saving);
         findViewById(R.id.btnmybookings3).setEnabled(!saving);
         findViewById(R.id.btnReturntoHome5).setEnabled(!saving);
         confirmButton.setEnabled(stage == Stage.READY);
-        confirmButton.setText(saving ? "Cancelling..." : "Confirm Cancellation");
+        boolean withdraw = "Pending".equals(model.originalStatus);
+        TextView heading = findViewById(R.id.txtCancelBooking);
+        heading.setText(withdraw ? "Withdraw this request?" : "Request cancellation?");
+        TextView explanation = findViewById(R.id.txtCancelExplanation);
+        explanation.setText(withdraw ? "Withdrawing releases the room immediately."
+                : "A manager must approve cancellation. The room stays booked until then.");
+        confirmButton.setText(saving ? "Saving…" : withdraw ? "Withdraw request" : "Send request");
 
         switch (stage) {
             case READY:
@@ -93,9 +101,19 @@ public class CancellationConfirmationActivity extends EmployeeActivity {
                 time.setText(timeFormat.format(new Date(model.start)) + " - "
                         + timeFormat.format(new Date(model.end)));
                 break;
+            case SENT:
             case CANCELLED:
-                Toast.makeText(this, "Booking cancelled", Toast.LENGTH_SHORT).show();
-                openMyBookings();
+                if (receipt != null && receipt.isShowing()) return;
+                boolean sent = stage == Stage.SENT;
+                receipt = new AlertDialog.Builder(this)
+                        .setTitle(sent ? "Cancellation requested" : "Request withdrawn")
+                        .setMessage(model.name + " · #" + model.bookingId
+                                + (sent ? "\n\nYour booking remains approved until a manager accepts the request."
+                                : "\n\nThe room has been released."))
+                        .setCancelable(false)
+                        .setPositiveButton("Done", (d, which) -> {
+                            if (hasAccess()) openMyBookings();
+                        }).show();
                 break;
             case UNAVAILABLE:
                 showMessage("Booking unavailable");
@@ -115,6 +133,12 @@ public class CancellationConfirmationActivity extends EmployeeActivity {
         }
     }
 
+    @Override
+    protected void onDestroy() {
+        if (receipt != null) receipt.dismiss();
+        super.onDestroy();
+    }
+
     private void showMessage(String message) {
         room.setText(message);
         date.setText("");
@@ -130,7 +154,7 @@ public class CancellationConfirmationActivity extends EmployeeActivity {
     }
 
     private enum Stage {
-        LOADING, READY, SAVING, CANCELLED, UNAVAILABLE, INACTIVE, LOAD_FAILED, SAVE_FAILED
+        LOADING, READY, SAVING, SENT, CANCELLED, UNAVAILABLE, INACTIVE, LOAD_FAILED, SAVE_FAILED
     }
 
     // Keep the selected booking and any in-progress write across screen rotations.
@@ -138,7 +162,7 @@ public class CancellationConfirmationActivity extends EmployeeActivity {
         private final MutableLiveData<Stage> stage = new MutableLiveData<>();
         private UserSession owner;
         private int bookingId;
-        private String name;
+        private String name, originalStatus, previous;
         private long start;
         private long end;
 
@@ -168,10 +192,13 @@ public class CancellationConfirmationActivity extends EmployeeActivity {
                         return;
                     }
 
+                    originalStatus = status;
+                    previous = cursor.getString(cursor.getColumnIndexOrThrow("cancellation"));
                     name = cursor.getString(cursor.getColumnIndexOrThrow("room_name"));
                     start = cursor.getLong(cursor.getColumnIndexOrThrow("start_time"));
                     end = cursor.getLong(cursor.getColumnIndexOrThrow("end_time"));
-                    stage.postValue(Stage.READY);
+                    stage.postValue(end <= System.currentTimeMillis() || "Requested".equals(previous)
+                            ? Stage.INACTIVE : Stage.READY);
                 } catch (RuntimeException error) {
                     Log.e("BookingDB", "Unable to load booking for cancellation", error);
                     stage.postValue(Stage.LOAD_FAILED);
@@ -189,8 +216,9 @@ public class CancellationConfirmationActivity extends EmployeeActivity {
                 try (BookingDatabaseHelper db = new BookingDatabaseHelper(app)) {
                     // The helper checks the owner and status again inside the UPDATE.
                     if (!owner.isActiveEmployee()) return;
-                    int updated = db.cancelBooking(bookingId, owner.username);
-                    stage.postValue(updated == 1 ? Stage.CANCELLED : Stage.UNAVAILABLE);
+                    boolean ok = db.requestCancellation(owner, bookingId, originalStatus, previous, start, end);
+                    stage.postValue(!ok ? Stage.UNAVAILABLE :
+                            "Pending".equals(originalStatus) ? Stage.CANCELLED : Stage.SENT);
                 } catch (RuntimeException error) {
                     Log.e("BookingDB", "Unable to cancel booking", error);
                     stage.postValue(Stage.SAVE_FAILED);

@@ -1,162 +1,68 @@
-<?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    tools:context=".BookingDetailsActivity">
-
-    <Button
-        android:id="@+id/btnmybookings2"
-        android:layout_width="200dp"
-        android:layout_height="48dp"
-        android:layout_marginTop="32dp"
-        android:backgroundTint="#757575"
-        android:text="My Bookings"
-        android:textColor="#FFFFFF"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/btnCancelBooking1" />
-
-    <Button
-        android:id="@+id/btnReturntoHome4"
-        android:layout_width="176dp"
-        android:layout_height="49dp"
-        android:layout_marginTop="8dp"
-        android:backgroundTint="#757575"
-        android:text="Return to Home"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.497"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/btnBack5" />
-
-    <Button
-        android:id="@+id/btnBack5"
-        android:layout_width="200dp"
-        android:layout_height="48dp"
-        android:layout_marginTop="4dp"
-        android:backgroundTint="#757575"
-        android:text="Back"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.497"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/btnmybookings2" />
-
-    <ImageView
-        android:id="@+id/imageView32"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="128dp"
-        android:layout_marginTop="436dp"
-        android:layout_marginEnd="259dp"
-        android:tint="#000000"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.0"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/outline_arrow_back_ios_24" />
-
-    <TextView
-        android:id="@+id/txtBookingDetailsTitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
-        android:text="Booking Details"
-        android:textAllCaps="false"
-        android:textColor="#031DB4"
-        android:textSize="24sp"
-        android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <LinearLayout
-        android:id="@+id/layoutBooking1"
-        android:layout_width="300dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:background="#FBE1E5"
-        android:orientation="vertical"
-        android:padding="16dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/txtBookingDetailsTitle">
-
-        <ImageView
-            android:id="@+id/imageView30"
-            android:layout_width="43dp"
-            android:layout_height="31dp"
-            android:baselineAlignBottom="true"
-            app:srcCompat="@drawable/room" />
-
-        <TextView
-            android:id="@+id/txtBookingRoom2"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Meeting Room 1"
-            android:textSize="20sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/txtBookingDate2"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="26 Oct 2026"
-            android:textSize="16sp" />
-
-        <TextView
-            android:id="@+id/txtBookingTime2"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="10:00 - 11:00"
-            android:textSize="16sp" />
-
-        <TextView
-            android:id="@+id/txtBookingStatus2"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Status: Pending"
-            android:textColor="#C58B00"
-            android:textSize="16sp" />
-
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="#FFFBFE" android:fillViewport="true" android:fadeScrollbars="false">
+    <LinearLayout android:orientation="vertical" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:padding="24dp" android:gravity="center_vertical">
+            <TextView android:id="@+id/txtBookingDetailsTitle"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:text="Booking Details" android:textSize="24sp"
+                android:textStyle="bold" android:textColor="#01188E"
+                android:gravity="center" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:layout_marginTop="20dp" android:layout_marginBottom="12dp"
+            android:background="#FBE1E5" android:padding="16dp">
+            <ImageView android:layout_width="28dp" android:layout_height="28dp"
+                android:src="@drawable/room" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/txtBookingRoom2"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:text="Loading booking…" android:textSize="20sp"
+                android:textStyle="bold" android:textColor="#242631"
+                android:gravity="start" />
+            <TextView android:id="@+id/txtBookingDate2"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:text="" android:textSize="16sp"
+                android:textStyle="normal" android:textColor="#242631"
+                android:gravity="start" />
+            <TextView android:id="@+id/txtBookingTime2"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:text="" android:textSize="16sp"
+                android:textStyle="normal" android:textColor="#242631"
+                android:gravity="start" />
+            <TextView android:id="@+id/txtBookingStatus2"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:text="" android:textSize="16sp"
+                android:textStyle="bold" android:textColor="#242631"
+                android:gravity="start" />
+        </LinearLayout>
+            <Button android:id="@+id/btnCancelBooking1"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:minHeight="54dp"
+                android:text="Request cancellation" android:textAllCaps="false" android:textSize="16sp"
+                android:visibility="visible"
+                android:backgroundTint="#B42323" android:textColor="#FFFFFF" />
+            <Button android:id="@+id/btnDeleteHistory"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:minHeight="54dp"
+                android:text="Delete from history" android:textAllCaps="false" android:textSize="16sp"
+                android:visibility="gone"
+                android:backgroundTint="#B42323" android:textColor="#FFFFFF" />
+            <Button android:id="@+id/btnmybookings2"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:minHeight="54dp"
+                android:text="My Bookings" android:textAllCaps="false" android:textSize="16sp"
+                android:visibility="visible"
+                android:backgroundTint="#006B73" android:textColor="#FFFFFF" />
+            <Button android:id="@+id/btnBack5"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:minHeight="54dp"
+                android:text="Back" android:textAllCaps="false" android:textSize="16sp"
+                android:visibility="visible"
+                android:backgroundTint="#545569" android:textColor="#FFFFFF" />
+            <Button android:id="@+id/btnReturntoHome4"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:minHeight="54dp"
+                android:text="Return to Home" android:textAllCaps="false" android:textSize="16sp"
+                android:visibility="visible"
+                android:backgroundTint="#545569" android:textColor="#FFFFFF" />
     </LinearLayout>
-
-    <Button
-        android:id="@+id/btnCancelBooking1"
-        android:layout_width="231dp"
-        android:layout_height="54dp"
-        android:layout_marginTop="48dp"
-        android:backgroundTint="#E53935"
-        android:text="Cancel Booking"
-        android:textSize="20sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/layoutBooking1" />
-
-    <ImageView
-        android:id="@+id/imageView31"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="121dp"
-        android:layout_marginTop="380dp"
-        android:layout_marginEnd="266dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/mybookings" />
-
-    <ImageView
-        android:id="@+id/imageView34"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="128dp"
-        android:layout_marginTop="492dp"
-        android:layout_marginEnd="259dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.0"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/outline_home_24" />
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</ScrollView>
