@@ -192,11 +192,14 @@ public class ManagerCreateBookingActivity extends AppCompatActivity {
     private void previewRoom(ManagerRoomSearch.Room room, String bookedFor,
                              BookingTimePicker.Slot slot) {
         if (preview != null && preview.isShowing()) return;
+
         preview = new AlertDialog.Builder(this)
-                .setTitle("Booking details")
-                .setMessage(room.name + "\nBooking for " + bookedFor + "\n" + slot.description()
-                        + "\n\nNo room has been booked.")
-                .setPositiveButton("OK", null)
+                .setTitle("Confirm Booking")
+                .setMessage(room.name + "\nBooking for " + bookedFor + "\n"
+                        + slot.description()
+                        + "\n\nThis booking will be approved immediately upon confirmation.")
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Confirm Booking", null)
                 .show();
     }
 
