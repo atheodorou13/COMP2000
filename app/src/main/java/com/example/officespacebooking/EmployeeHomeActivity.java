@@ -39,7 +39,7 @@ public class EmployeeHomeActivity extends EmployeeActivity {
         setContentView(R.layout.activity_employee_home);
 
         TextView welcome = findViewById(R.id.txtWelcome);
-        welcome.setText("Signed in as " + employee().username);
+        welcome.setText(getString(R.string.welcome_employee, employee().displayName));
         findViewById(R.id.btnEmployeeSignOut).setOnClickListener(v -> signOut());
 
         dateButton = findViewById(R.id.btnSelectDate);

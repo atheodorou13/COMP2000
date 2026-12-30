@@ -82,7 +82,7 @@ public class MainActivity extends AppCompatActivity {
         int currentAttempt = ++attempt;
         api.authenticate(id, username, password, new UserApiClient.Callback() {
             @Override
-            public void onSuccess(String name, UserApiClient.Role role) {
+            public void onSuccess(String accountName, UserApiClient.Role role, String displayName) {
                 if (ignore(currentAttempt)) return;
                 setBusy(false);
                 if (role != UserApiClient.Role.EMPLOYEE && role != UserApiClient.Role.MANAGER) {
@@ -95,7 +95,7 @@ public class MainActivity extends AppCompatActivity {
                 }
                 databaseField.setText("");
                 showLogin();
-                UserSession.start(name, role);
+                UserSession.start(accountName, role, displayName);
                 if (role == UserApiClient.Role.EMPLOYEE) {
                     startActivity(new Intent(MainActivity.this, EmployeeHomeActivity.class));
                 } else {

@@ -32,8 +32,18 @@ public final class UserApiClient {
         INVALID_RESPONSE, TIMEOUT, NETWORK, SERVER
     }
 
+    private static final class Profile {
+        final Role role;
+        final String displayName;
+
+        Profile(Role role, String displayName) {
+            this.role = role;
+            this.displayName = displayName;
+        }
+    }
+
     public interface Callback {
-        void onSuccess(String username, Role role);
+        void onSuccess(String username, Role role, String displayName);
         void onError(Error error);
     }
 
@@ -63,8 +73,8 @@ public final class UserApiClient {
 
         WORKER.execute(() -> {
             try {
-                Role role = fetchRole(id, name, password);
-                mainThread.post(() -> callback.onSuccess(name, role));
+                Profile profile = fetchProfile(id, name, password);
+                mainThread.post(() -> callback.onSuccess(name, profile.role, profile.displayName));
             } catch (LookupException error) {
                 Error reason = error.reason;
                 mainThread.post(() -> callback.onError(reason));
@@ -83,7 +93,7 @@ public final class UserApiClient {
                 && !value.contains("/") && !value.contains("\\");
     }
 
-    private static Role fetchRole(String studentId, String name, String password)
+    private static Profile fetchProfile(String studentId, String name, String password)
             throws IOException, LookupException {
         URL url = new URL(BASE_URL + "read_user/" + Uri.encode(studentId) + "/" + Uri.encode(name));
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
@@ -111,29 +121,31 @@ public final class UserApiClient {
     }
 
 
-    private static Role readProfile(JsonReader json, String expectedName, String password)
+    private static Profile readProfile(JsonReader json, String expectedName, String password)
             throws IOException, LookupException {
-        Role role = null;
+        Profile profile = null;
         json.beginObject();
         while (json.hasNext()) {
             if ("user".equals(json.nextName())) {
-                if (role != null) throw new LookupException(Error.INVALID_RESPONSE);
-                role = readAccount(json, expectedName, password);
+                if (profile != null) throw new LookupException(Error.INVALID_RESPONSE);
+                profile = readAccount(json, expectedName, password);
             } else {
                 json.skipValue();
             }
         }
         json.endObject();
-        if (role == null || json.peek() != JsonToken.END_DOCUMENT) {
+        if (profile == null || json.peek() != JsonToken.END_DOCUMENT) {
             throw new LookupException(Error.INVALID_RESPONSE);
         }
-        return role;
+        return profile;
     }
 
-    private static Role readAccount(JsonReader json, String expectedName, String password)
+    private static Profile readAccount(JsonReader json, String expectedName, String password)
             throws IOException, LookupException {
         String username = null;
         String type = null;
+        String firstName = "";
+        String lastName = "";
         boolean sawPassword = false;
         boolean matches = false;
         json.beginObject();
@@ -144,6 +156,10 @@ public final class UserApiClient {
                     throw new LookupException(Error.INVALID_RESPONSE);
                 }
                 username = json.nextString();
+            } else if ("firstname".equals(field) && json.peek() == JsonToken.STRING) {
+                firstName = json.nextString().trim();
+            } else if ("lastname".equals(field) && json.peek() == JsonToken.STRING) {
+                lastName = json.nextString().trim();
             } else if ("usertype".equals(field)) {
                 if (type != null || json.peek() != JsonToken.STRING) {
                     throw new LookupException(Error.INVALID_RESPONSE);
@@ -167,8 +183,9 @@ public final class UserApiClient {
             if (!sawPassword) throw new LookupException(Error.INVALID_RESPONSE);
             if (!matches) throw new LookupException(Error.INVALID_CREDENTIALS);
         }
-        if ("employee".equals(type)) return Role.EMPLOYEE;
-        if ("manager".equals(type)) return Role.MANAGER;
+        String displayName = (firstName + " " + lastName).trim();
+        if ("employee".equals(type)) return new Profile(Role.EMPLOYEE, displayName);
+        if ("manager".equals(type)) return new Profile(Role.MANAGER, displayName);
         throw new LookupException(Error.UNSUPPORTED_ROLE);
     }
 
