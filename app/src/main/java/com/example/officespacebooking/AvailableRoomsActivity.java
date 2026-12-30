@@ -8,7 +8,6 @@ import android.util.Log;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import androidx.activity.EdgeToEdge;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -36,7 +35,7 @@ public class AvailableRoomsActivity extends EmployeeActivity {
 
     @Override
     protected void onEmployeeCreate(Bundle savedInstanceState) {
-        EdgeToEdge.enable(this);
+        BookingSystemBars.enable(this);
         setContentView(R.layout.activity_available_rooms);
 
         searchInfo = findViewById(R.id.txtAvailabilityInfo);

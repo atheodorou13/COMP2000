@@ -3,13 +3,13 @@ package com.example.officespacebooking;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.database.Cursor;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import androidx.activity.EdgeToEdge;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -37,7 +37,7 @@ public class MyBookingsActivity extends EmployeeActivity {
 
     @Override
     protected void onEmployeeCreate(Bundle savedInstanceState) {
-        EdgeToEdge.enable(this);
+        BookingSystemBars.enable(this);
         setContentView(R.layout.activity_my_bookings);
 
         container = findViewById(R.id.bookingsContainer);
@@ -117,7 +117,8 @@ public class MyBookingsActivity extends EmployeeActivity {
 
     private void styleFilter(TextView button, boolean selected) {
         button.setSelected(selected);
-        button.setBackgroundTintList(ColorStateList.valueOf(selected ? 0xFF00B8C4 : 0xFF757575));
+        button.setTypeface(null, selected ? Typeface.BOLD : Typeface.NORMAL);
+        button.setBackgroundTintList(ColorStateList.valueOf(selected ? 0xFF00B8C4 : 0xFF545569));
         button.setTextColor(selected ? 0xFF002F33 : 0xFFFFFFFF);
     }
 
@@ -164,6 +165,7 @@ public class MyBookingsActivity extends EmployeeActivity {
         TextView label = new TextView(this);
         label.setText(message);
         label.setTextSize(16);
+        label.setTextColor(0xFF34304B);
         label.setPadding(16, 24, 16, 24);
         container.addView(label);
     }
@@ -177,12 +179,14 @@ public class MyBookingsActivity extends EmployeeActivity {
 
         room.setText(booking.room);
         date.setText(dateFormat.format(new Date(booking.start)));
-        time.setText(timeFormat.format(new Date(booking.start)) + " - "
+        time.setText(timeFormat.format(new Date(booking.start)) + " – "
                 + timeFormat.format(new Date(booking.end)));
         status.setText("Status: " + BookingDatabaseHelper.label(booking.status, booking.cancellation, booking.end));
         status.setTextColor(booking.statusColour());
 
-        View details = card.findViewById(R.id.btnItemViewDetails);
+        TextView details = card.findViewById(R.id.btnItemViewDetails);
+        details.setContentDescription(getString(R.string.booking_action_description,
+                details.getText(), booking.room, date.getText(), time.getText()));
         details.setVisibility(View.VISIBLE);
         details.setOnClickListener(v -> {
             Intent intent = new Intent(this, BookingDetailsActivity.class);

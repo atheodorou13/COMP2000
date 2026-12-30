@@ -17,7 +17,6 @@ import com.google.android.material.button.MaterialButton;
 import java.util.ArrayList;
 import java.util.List;
 
-import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
@@ -60,7 +59,7 @@ public class ManagerCreateBookingActivity extends AppCompatActivity {
         manager = booking.owner;
         if (!checkAccess()) return;
 
-        EdgeToEdge.enable(this);
+        BookingSystemBars.enable(this);
         setContentView(R.layout.activity_manager_create_booking);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());

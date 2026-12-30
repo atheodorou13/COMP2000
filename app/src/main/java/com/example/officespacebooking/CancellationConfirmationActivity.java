@@ -9,7 +9,6 @@ import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AlertDialog;
 import androidx.activity.OnBackPressedCallback;
 import androidx.core.graphics.Insets;
@@ -44,7 +43,7 @@ public class CancellationConfirmationActivity extends EmployeeActivity {
 
     @Override
     protected void onEmployeeCreate(Bundle savedInstanceState) {
-        EdgeToEdge.enable(this);
+        BookingSystemBars.enable(this);
         setContentView(R.layout.activity_cancellation_confirmation);
 
         room = findViewById(R.id.txtBookingRoom2);

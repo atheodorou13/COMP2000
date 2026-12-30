@@ -5,7 +5,6 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
 
-import androidx.activity.EdgeToEdge;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -31,7 +30,7 @@ public class RequestConfirmationActivity extends EmployeeActivity {
             return;
         }
 
-        EdgeToEdge.enable(this);
+        BookingSystemBars.enable(this);
         setContentView(R.layout.activity_request_confirmation);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());

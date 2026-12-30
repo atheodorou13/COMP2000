@@ -7,7 +7,6 @@ import android.util.Log;
 import android.view.View;
 import android.widget.TextView;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AlertDialog;
 import android.widget.Toast;
 import androidx.core.graphics.Insets;
@@ -33,7 +32,7 @@ public class BookingDetailsActivity extends EmployeeActivity {
 
     @Override
     protected void onEmployeeCreate(Bundle savedInstanceState) {
-        EdgeToEdge.enable(this);
+        BookingSystemBars.enable(this);
         setContentView(R.layout.activity_booking_details);
 
         bookingId = getIntent().getIntExtra("booking_id", -1);

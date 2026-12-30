@@ -1,8 +1,7 @@
-
-
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="14dp"
@@ -10,47 +9,70 @@
     android:orientation="vertical"
     android:padding="16dp">
 
-    <ImageView
-        android:layout_width="28dp"
-        android:layout_height="31dp"
-        android:contentDescription="Room"
-        app:srcCompat="@drawable/room" />
-
-    <TextView
-        android:id="@+id/txtItemRoom"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Meeting Room 1"
-        android:textSize="20sp"
-        android:textStyle="bold" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginEnd="8dp"
+            android:importantForAccessibility="no"
+            app:srcCompat="@drawable/room"
+            app:tint="#242631" />
+
+        <TextView
+            android:id="@+id/txtItemRoom"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:textColor="#242631"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            tools:text="Meeting Room 1" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/txtItemDate"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="26 Oct 2026"
-        android:textSize="16sp" />
+        android:layout_marginTop="8dp"
+        android:textColor="#34304B"
+        android:textSize="16sp"
+        tools:text="12 Jan 2027" />
 
     <TextView
         android:id="@+id/txtItemTime"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="10:00 - 11:00"
-        android:textSize="16sp" />
+        android:textColor="#34304B"
+        android:textSize="16sp"
+        tools:text="10:00 – 11:00" />
 
     <TextView
         android:id="@+id/txtItemStatus"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Status: Pending"
-        android:textColor="#C58B00"
-        android:textSize="16sp" />
+        android:layout_marginTop="6dp"
+        android:textColor="#34304B"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        tools:text="Status: Pending" />
 
     <Button
         android:id="@+id/btnItemViewDetails"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
         android:backgroundTint="#00B8C4"
-        android:text="View Details" />
-
+        android:minHeight="56dp"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:text="@string/booking_view_details"
+        android:textAllCaps="false"
+        android:textColor="#002F33"
+        android:textSize="16sp" />
 </LinearLayout>

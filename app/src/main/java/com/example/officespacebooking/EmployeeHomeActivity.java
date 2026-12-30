@@ -8,7 +8,6 @@ import android.os.Bundle;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -35,7 +34,7 @@ public class EmployeeHomeActivity extends EmployeeActivity {
 
     @Override
     protected void onEmployeeCreate(Bundle savedInstanceState) {
-        EdgeToEdge.enable(this);
+        BookingSystemBars.enable(this);
         setContentView(R.layout.activity_employee_home);
 
         TextView welcome = findViewById(R.id.txtWelcome);
